@@ -747,3 +747,24 @@ f53fc1f的真实CI43330109111已通过52单元/39契约/90原生/4+5浏览器、
 真实生成已成功，三个保护区RGB复核通过，但生成主体位移导致局部粘贴边界明显；视觉质量尚未通过，不能据此称Amazon主图合规或项目完成。应用/Worker真实传输入口仍未开放。
 
 补测实际结果：HTTP200但模型正文为[]，Facts校验未通过，analysis_complete=false，检测不能验收；用量仅有prompt3235/completion2/total3237，缓存及推理明细缺失，计费用量保持不完整，不推定为0。生成参考估价0.20CNY，账单实扣未核实。累计3次POST意图（生成、原403检测、获追加授权检测），不再追加调用。原图和副本摘要未变，保护区RGB通过；视觉拼接缺陷仍阻断质量验收。新增空数组HTTP200反例后11契约测试通过；公开报告分别列出执行完成、事实Schema有效及analysis_complete，避免把传输成功当视觉通过。
+
+## 2026-12-01：配置备份区分 Git 根与应用根（WB-W02-RESTORE-FIX-01）
+
+在独立工作树 `w02/config-backup-monorepo-fix`（HEAD 617787c）修复 `src/visual_platform/services/config_backup.py`。`scripts/backup.py` 与 `services/backup.py` 传入的 `source_root` 是应用根 `apps/commerce`，而原有 `capture_configuration` 要求它等于 `git --show-toplevel`（仓库根），备份创建必然拒绝；`ls-tree --full-tree` 用应用相对 pathspec 在仓库 scope 匹配 0 项，仅删根检查不能修复。现计算并校验应用根相对仓库根的 POSIX 前缀，`status` 与 `ls-tree` 统一在仓库根执行并加前缀，归档名还原为应用相对路径；只采集白名单内应用配置，排除根级/兄弟同名 decoy、越界路径、symlink 与私密文件，保留实现干净门禁、提交/tree 身份、哈希/大小与恢复前校验。
+
+快照明确版本化：v1 独立仓库根保持原七字段（旧归档完整校验可读可恢复），v2 嵌套应用新增并严格校验 `application_root`；`application_commit`/`source_tree` 为包裹仓库的 HEAD 与整树 id，`files` 路径为应用相对，不推断运行中实例/镜像版本。`tests/unit/test_config_backup.py` 追加真实临时 Git 仓库回归，既有断言与恢复演练未改、未 skip。仅做 AST 语法与 `git diff --check` 静态核对；未运行/导入项目模块、单测、服务或 CI，新增测试 NOT_RUN，真实恢复演练另验。11/30 重跑在 `browser-production` 失败、未到恢复，不能把本目录缺陷当作该浏览器失败根因；11/18 恢复内部日志未取得，历史根因 NOT_PROVEN。本阶段未提交/推送，不标 BIZ_CLOSED。
+
+## 2026-12-01：WB-W02-RESTORE-FIX-R2 审核边界修订
+
+Codex 第一轮审核认可 R1 方向但暂未签收，R1 三产物与四源码 hash 已核验一致。本轮在同一独立树仅对 R1 未提交产物定点修两处，不重建/回滚/重写模块/升级 schema，R1 段落与全部断言保留。
+
+一、`src/visual_platform/services/config_backup.py` 的 `safe_prefix`：`PurePosixPath('.')` 的 `.parts` 为空、`as_posix()` 仍为 `.`，`all(空)` 恒真，v2 可把 `application_root` 伪称仓库根别名。现明确拒绝 `.` 与归一化后无 parts 的前缀，保留 version 整数检查、v1/v2 字段严格性与全部路径/glob/控制字符检查；向既有非法前缀回归追加 `.`、`./`、点段、glob、控制字符边界，只增用例不放宽拒绝。
+
+二、`tests/unit/test_config_backup.py` 的 symlink 测试原依赖 `Path.symlink_to`（Windows 普通用户无 NTFS symlink 权限），目标 `../../../.local/runtime.json` 多退一层。现改为真实 Git mode 120000 夹具：临时仓库 `hash-object -w --stdin` + `update-index --cacheinfo 120000,...` + 仅本地 `config --local core.symlinks=false` + `checkout-index -f`，目标改为 `../../.local/runtime.json`；断言 `ls-tree` 为 `120000 blob`、工作区普通干净文件、tracked/implementation 状态干净，保留 symlinks/submodules 拒绝断言，不 skip 不放宽，不改本机/项目 Git 配置。
+
+核对仅标准库 AST 与 `git diff --check`；单测/CI/服务/项目导入仍 NOT_RUN，新增与既有测试、恢复演练 NOT_RUN。revision-2 目录另存全量 diff、R1→R2 diff、核对与短 RESULT，R1 产物不改。未提交/推送，不标 BIZ_CLOSED；浏览器失败待 artifact ZIP，不在本包处理。
+
+
+### Codex 提交前复核
+
+已核验 WorkBuddy R2 四份产物与四份实际源码指纹一致，两项审核意见已落实。Codex 使用项目锁定的 Ruff 0.17.5 规范化测试文件两处排版，AST 指纹逐项一致，未改变语义；两份 Python 文件 lint 与格式检查通过，diff --check 通过。WorkBuddy 原始产物和回执在工作区独立保留。此为源码与静态复核，单元测试、真实 CI、冷恢复和业务关口仍待本提交的 CI 结果验证，未合并或部署。
