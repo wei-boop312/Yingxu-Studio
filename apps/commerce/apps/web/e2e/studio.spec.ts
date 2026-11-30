@@ -16,7 +16,7 @@ test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部�
  const provision=JSON.parse(execFileSync(python,['scripts/create_e2e_account.py'],{cwd:commerce,encoding:'utf8'}));
  const account=JSON.parse(readFileSync(provision.account_file,'utf8'));
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- const choose=async(name:string,text:string)=>{const combo=page.getByRole('combobox',{name,exact:true});await combo.click();const id=await combo.getAttribute('aria-controls');await page.locator('[id="'+id+'"]').getByRole('option',{name:text,exact:true}).click();await combo.blur();await expect(combo).toHaveAttribute('aria-expanded','false')};
+ const choose=async(name:string,text:string)=>{const combo=page.getByRole('combobox',{name,exact:true});await combo.click();const id=await combo.getAttribute('aria-controls');await page.locator('[id="'+id+'"]').getByRole('option',{name:text,exact:true}).click();if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');await combo.blur();await expect(combo).toHaveAttribute('aria-expanded','false')};
  await page.goto('/#suites');
  await page.getByLabel('邮箱',{exact:true}).fill(account.email);
  await page.getByLabel('密码',{exact:true}).fill(account.password);

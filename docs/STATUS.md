@@ -33,3 +33,9 @@ Codex 第一轮源码审核认可 R1 方向（Git 根与应用根分离、仓库
 ### Codex 提交前复核
 
 已核验 WorkBuddy R2 四份产物与四份实际源码指纹一致，两项审核意见已落实。Codex 使用项目锁定的 Ruff 0.17.5 规范化测试文件两处排版，AST 指纹逐项一致，未改变语义；两份 Python 文件 lint 与格式检查通过，diff --check 通过。WorkBuddy 原始产物和回执在工作区独立保留。此为源码与静态复核，单元测试、真实 CI、冷恢复和业务关口仍待本提交的 CI 结果验证，未合并或部署。
+
+## 2026-12-01：生产浏览器选择器交互修订
+
+79832af 的两组 CI 均已通过 offline（commerce unit/contracts、frontend unit/build、architect、格式/lint 与 Linux/Windows 静态类型检查）；native 迁移和真实集成返回 0，但两组均止于 browser-production，未执行冷恢复。已从 GitHub 官方 API 下载并校验 PR 组诊断 ZIP：9 个真实生产浏览器用例中 8 个通过，studio 套图闭环在选择 allowed_faces 多选项后等待 aria-expanded=false 超时。组件为多选模式，测试辅助方法只调用 blur，未可靠关闭弹层。
+
+仅修订 e2e/studio.spec.ts 的 choose 辅助方法：选择选项后，只有 aria-expanded 仍为 true 时向当前 combobox 发送 Escape，再执行原有 blur 与闭合断言；单选已关闭时不发 Escape，避免冒泡关闭 Modal。选项定位、角色/名称、闭合断言、8/10 部分交付及全部业务断言保留，未增加等待时间或跳过测试；页面实现未改。Node --check 语法核对与 git diff --check 已通过，实际浏览器和恢复仍待新提交 CI 验证。
