@@ -77,6 +77,60 @@ def filename(project, sku, slot, output):
     return stem + (".png" if output["mime"] == "image/png" else ".jpg")
 
 
+def readable_manifest(manifest):
+    """Human-readable delivery manifest covering the plan:103 13-field contract.
+
+    Only whitelisted business fields are projected. Storage keys, buckets,
+    object versions, idempotency/request hashes, credentials and internal URLs
+    are deliberately never emitted, so the human copy stays faithful without
+    leaking sensitive configuration.
+    """
+    lines = [
+        "映序 Studio 交付清单（用户可读版）",
+        f"生成时间：{manifest['created_at']}",
+        f"交付编号：{manifest['delivery_id']}",
+        f"项目标识：{manifest['project_id']}",
+        f"SKU：{manifest['sku_code']}（{manifest['sku_id']}）",
+        "市场与用途："
+        f"marketplace={manifest['marketplace']}；language={manifest['language']}；"
+        f"image_use={manifest['image_use']}；platform={manifest['platform']}",
+        f"项目版本：{manifest['project_revision']}",
+        f"交付类型：{manifest['mode']}；交付范围：{manifest['scope']}；"
+        f"本包 {manifest['delivered_count']}/{manifest['total_slots']} 张",
+        "平台规则状态：未核实的要求仍需按目标市场人工复核。",
+        f"已交付文件（{len(manifest['files'])} 张）：",
+    ]
+    for item in manifest["files"]:
+        review = item["review_id"] or "草稿交付未绑定审核"
+        source = (
+            "、".join(str(entry) for entry in item["source_files"])
+            or "无（未生成真实源文件，未伪造）"
+        )
+        lines += [
+            f"图号 {item['slot_number']:02d}（slot_id={item['slot_id']}）",
+            f"  文件名：{item['filename']}",
+            f"  文件哈希 SHA256：{item['sha256']}",
+            f"  规格：{item['width']}x{item['height']} {item['mime']} {item['byte_size']} 字节",
+            f"  输出版本：output_id={item['output_id']}；"
+            f"asset_version_id={item['asset_version_id']}",
+            f"  计划版本：plan_id={item['plan_id']}；"
+            f"revision={item['plan_revision']}；sha256={item['plan_sha256']}",
+            f"  审核记录：review_id={review}",
+            f"  实际源文件：{source}",
+            "  制作路线："
+            f"{item['route']}；真实模型执行：{'是' if item['real_model_execution'] else '否'}",
+        ]
+    lines.append(f"待补图号及原因（{len(manifest['pending_slots'])} 项）：")
+    if manifest["pending_slots"]:
+        lines += [
+            f"  图号 {entry['slot_number']}（slot_id={entry['slot_id']}）：{entry['reason']}"
+            for entry in manifest["pending_slots"]
+        ]
+    else:
+        lines.append("  无（本包为完整范围，无待补图号）。")
+    return "\n".join(lines)
+
+
 def archive(manifest, files):
     stream = BytesIO()
     with ZipFile(stream, "w", compression=ZIP_DEFLATED) as package:
@@ -89,18 +143,5 @@ def archive(manifest, files):
         for name, data in files:
             put(name, data)
         put("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
-        lines = [
-            "映序 Studio 交付清单",
-            f"交付类型：{manifest['mode']}；本包 {len(files)}/{manifest['total_slots']} 张",
-            "平台规则状态：未核实的要求仍需按目标市场人工复核。",
-        ]
-        lines += [
-            f"{f['slot_number']:02d} {f['filename']} SHA256 {f['sha256']}"
-            for f in manifest["files"]
-        ]
-        lines += [
-            "未交付：" + str(p["slot_number"]) + " " + p["reason"]
-            for p in manifest["pending_slots"]
-        ]
-        put("交付清单.txt", "\n".join(lines))
+        put("交付清单.txt", readable_manifest(manifest))
     return stream.getvalue()

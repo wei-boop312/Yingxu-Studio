@@ -16,7 +16,36 @@ test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部�
  const provision=JSON.parse(execFileSync(python,['scripts/create_e2e_account.py'],{cwd:commerce,encoding:'utf8'}));
  const account=JSON.parse(readFileSync(provision.account_file,'utf8'));
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- const choose=async(name:string,text:string)=>{const combo=page.getByRole('combobox',{name,exact:true});await combo.click();const id=await combo.getAttribute('aria-controls');await page.locator('[id="'+id+'"]').getByRole('option',{name:text,exact:true}).click();if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');await combo.blur();await expect(combo).toHaveAttribute('aria-expanded','false')};
+ // R2-01: the option mouse click was proven flaky (5a PR native142722166129:
+// an ant-form-item-label intercepted pointer events at studio.spec.ts choose
+// '目标平台'/'amazon'; native142722131290 passed on the same source tree).
+// rc-select 1.12.0 OptionList handles ArrowDown/Enter/Escape on the combobox,
+// so select the uniquely matched option by bounded keyboard navigation instead.
+const choose=async(name:string,text:string)=>{
+ const combo=page.getByRole('combobox',{name,exact:true});
+ await combo.click();
+ const id=await combo.getAttribute('aria-controls');
+ const list=page.locator('[id="'+id+'"]');
+ const option=list.getByRole('option',{name:text,exact:true});
+ await expect(option).toHaveCount(1);
+ await expect(option).not.toHaveAttribute('aria-disabled','true');
+ const targetId=await option.getAttribute('id');
+ expect(targetId).toBeTruthy();
+ const optionCount=await list.getByRole('option').count();
+ let activeId=await combo.getAttribute('aria-activedescendant');
+ for(let step=0;step<optionCount&&activeId!==targetId;step++){
+  const previous=activeId;
+  await combo.press('ArrowDown');
+  // Wait for the async active-id to actually change before reading it back.
+  await expect.poll(()=>combo.getAttribute('aria-activedescendant')).not.toBe(previous);
+  activeId=await combo.getAttribute('aria-activedescendant');
+ }
+ await expect(combo).toHaveAttribute('aria-activedescendant',String(targetId));
+ await combo.press('Enter');
+ if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
+ await combo.blur();
+ await expect(combo).toHaveAttribute('aria-expanded','false');
+};
  await page.goto('/#suites');
  await page.getByLabel('邮箱',{exact:true}).fill(account.email);
  await page.getByLabel('密码',{exact:true}).fill(account.password);
@@ -89,6 +118,93 @@ test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部�
  await page.getByRole('button',{name:'保存方案案例'}).click();await expect(page.getByText('案例已保存，未继承到其他SKU',{exact:true})).toBeVisible();
  await page.reload();await expect(page.getByRole('heading',{name:'套图项目',exact:true})).toBeVisible();
  await page.getByRole('tab',{name:'4 文件交付'}).click();await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
+ // 同一合成项目补齐 09/10 证据：当前 SKU 的包装视觉参考 + dimensions/package_list 事实。
+ await page.getByRole('tab',{name:'1 商品资料'}).click();
+ await page.getByLabel('参考图片',{exact:true}).setInputFiles(fixture);
+ await choose('素材职责','包装');
+ await choose('可见物理面','正面');
+ await page.getByLabel('已核对当前SKU归属、素材职责和可见面').check();
+ const refSaved=page.waitForResponse(r=>r.url().includes('/studio/skus/')&&r.url().endsWith('/references')&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'归档参考素材',exact:true}).click();
+ expect((await refSaved).status()).toBe(201);
+ await expect(page.getByAltText('参考 FRONT')).toHaveCount(2);
+ const addFact=async(factProject:string,value:string)=>{
+  await choose('事实项目',factProject);
+  await page.getByLabel('事实内容',{exact:true}).fill(value);
+  await choose('确认状态','已依据证据确认');
+  await page.getByRole('combobox',{name:'事实来源',exact:true}).click();
+  await page.getByRole('option',{name:/包装 ·/}).click();
+  await page.locator('input:focus').blur();
+  const saved=page.waitForResponse(r=>r.url().includes('/studio/skus/')&&r.url().endsWith('/facts')&&r.request().method()==='POST');
+  await page.getByRole('button',{name:'保存事实版本',exact:true}).click();
+  const response=await saved;const body=await response.json();
+  expect(response.status(),JSON.stringify({response:body})).toBe(201);
+  // 新事实不得使已有 8 张计划失效：impacted_slots 必须为空。
+  expect(body['impacted_slots']).toEqual([]);
+ };
+ await addFact('尺寸','Synthetic 100 mm，仅用于系统验收');
+ await addFact('包装配件清单','Synthetic product only，仅用于系统验收');
+ await page.getByRole('tab',{name:'2 套图策划'}).click();
+ await expect(page.getByRole('button',{name:'策划图9',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'策划图10',exact:true})).toBeEnabled();
+ expect(await page.getByText('依据已变 需复核').count()).toBe(0);
+ for(const number of [9,10]){
+  await page.getByRole('tab',{name:'2 套图策划'}).click();
+  await page.getByRole('button',{name:'策划图'+number,exact:true}).click();
+  await choose('允许展示的物理面','正面');
+  await page.getByRole('button',{name:'冻结本图计划',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'策划图'+number,exact:true})).not.toBeVisible();
+  await page.getByRole('tab',{name:'3 制作与审核'}).click();
+  await page.getByRole('button',{name:'导入图'+number,exact:true}).click();
+  await page.getByLabel('制作文件',{exact:true}).setInputFiles(fixture);
+  await page.getByRole('button',{name:'归档制作文件',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'导入图'+number+'制作文件'})).not.toBeVisible();
+  await page.getByRole('button',{name:'审核图'+number,exact:true}).click();
+  for(const name of ['商品身份','轮廓接口与材质','包装与配件','文案与证据','场景与尺度','尺寸格式与边缘'])await choose(name,'对照通过');
+  await choose('审核结论','通过');
+  await page.getByLabel('对照依据与修改意见').fill('已与固定版本的合成参考逐项对照；仅验证操作流程，不作为真实商品质量结论。');
+  await page.getByRole('button',{name:'保存本版本审核'}).click();
+  await expect(page.getByRole('dialog',{name:'逐项对照审核'})).not.toBeVisible();
+ }
+ await page.getByRole('tab',{name:'4 文件交付'}).click();
+ await page.getByRole('button',{name:'选择已通过的当前图片'}).click();
+ await page.getByRole('button',{name:'创建正式交付',exact:true}).click();
+ await expect(page.getByText('正式交付 · 10/10张',{exact:true})).toBeVisible();
+ await expect(page.getByText('完整范围',{exact:true})).toBeVisible();
+ const completeCard=page.locator('.suite-delivery').filter({hasText:'正式交付 · 10/10张'});
+ const completeEvent=page.waitForEvent('download');
+ await completeCard.getByRole('link',{name:'下载独立图片和清单'}).click();
+ const completeDownload=await completeEvent;const completeZip=path.join(evidence,'synthetic-studio-complete.zip');await completeDownload.saveAs(completeZip);
+ const verify10=execFileSync(python,['-c',[
+  "import sys,json,hashlib",
+  "from zipfile import ZipFile",
+  "from io import BytesIO",
+  "from PIL import Image",
+  "partial=ZipFile(sys.argv[1]);complete=ZipFile(sys.argv[2])",
+  "pm=json.loads(partial.read('manifest.json'));cm=json.loads(complete.read('manifest.json'))",
+  "assert pm['delivered_count']==8 and pm['total_slots']==10 and pm['scope']=='partial' and len(pm['pending_slots'])==2",
+  "assert cm['delivered_count']==10 and cm['total_slots']==10 and cm['scope']=='complete' and cm['pending_slots']==[]",
+  "assert cm['mode']=='formal' and cm['created_at'] and cm['sku_code'] and len(cm['files'])==10",
+  "partial_human=next(n for n in partial.namelist() if n.endswith('.txt'))",
+  "human_name=next(n for n in complete.namelist() if n.endswith('.txt'))",
+  "assert set(partial.namelist())==set(f['filename'] for f in pm['files'])|{'manifest.json',partial_human}",
+  "assert set(complete.namelist())==set(f['filename'] for f in cm['files'])|{'manifest.json',human_name}",
+  "keys={'output_id','slot_id','slot_number','filename','sha256','asset_version_id','review_id','plan_id','plan_revision','plan_sha256','width','height','mime','byte_size','source_files','route','real_model_execution'}",
+  "assert all(set(f)==keys for f in cm['files'])",
+  "assert all(pm['files'][i][k]==cm['files'][i][k] for i in range(8) for k in keys)",
+  "assert all(partial.read(pm['files'][i]['filename'])==complete.read(cm['files'][i]['filename']) for i in range(8))",
+  "assert all(hashlib.sha256(complete.read(f['filename'])).hexdigest()==f['sha256'] for f in cm['files'])",
+  "assert all(Image.open(BytesIO(complete.read(f['filename']))).size==(1600,1600) for f in cm['files'])",
+  "assert all(f['width']==1600 and f['height']==1600 and f['byte_size']>0 and f['mime'] in ('image/jpeg','image/png') for f in cm['files'])",
+  "assert all(f['review_id'] and f['plan_revision']>=1 and len(f['plan_sha256'])==64 and f['source_files']==[] and not f['real_model_execution'] for f in cm['files'])",
+  "h=complete.read(human_name).decode('utf-8')",
+  "assert cm['sku_code'] in h and cm['marketplace'] in h and cm['language'] in h and cm['image_use'] in h and cm['created_at'] in h and cm['scope'] in h",
+  "assert all(f['filename'] in h and f['sha256'] in h and f['output_id'] in h and f['asset_version_id'] in h and f['review_id'] in h and f['plan_id'] in h and f['plan_sha256'] in h and ('revision='+str(f['plan_revision'])) in h and (str(f['width'])+'x'+str(f['height'])) in h and str(f['byte_size']) in h for f in cm['files'])",
+  "assert not any(s in h for s in ('object_key','bucket','storage_version_id','request_hash','idempotency_key','password','secret','token'))",
+  "print('10/10 complete; first eight unchanged; no pending; human/JSON consistent; no extra files')"
+ ].join('\n'),zip,completeZip],{encoding:'utf8'});
+ expect(verify10).toContain('10/10 complete');
+ await page.screenshot({path:path.join(evidence,'browser-studio-complete-delivery.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:path.join(evidence,'browser-studio-mobile.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();

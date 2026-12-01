@@ -314,10 +314,23 @@ async def prepare_delivery(
         sku = await studio.sku(conn, project["sku_id"])
         by_slot = {s["id"]: s for s in view["slots"]}
         included = {o["slot_id"] for o in selected}
+        # Bind every delivery record to the exact frozen plan version it was made
+        # from.  ``output.plan_id`` is an immutable foreign key into
+        # ``app.studio_plans``; reading that row's revision/sha256 avoids
+        # inventing a detached version number and keeps the manifest faithful
+        # to the real database/response fields.
+        plan_versions = {
+            row["id"]: (row["revision"], row["sha256"])
+            for row in await conn.fetch(
+                "SELECT id,revision,sha256 FROM app.studio_plans WHERE id=ANY($1::uuid[])",
+                list({o["plan_id"] for o in selected}),
+            )
+        }
         records = []
         private = []
         for output in selected:
             slot = by_slot[output["slot_id"]]
+            plan_revision, plan_sha256 = plan_versions[output["plan_id"]]
             records.append(
                 {
                     "output_id": str(output["id"]),
@@ -328,6 +341,8 @@ async def prepare_delivery(
                     "asset_version_id": str(output["asset_version_id"]),
                     "review_id": str(output["review_id"]) if body.mode == "formal" else None,
                     "plan_id": str(output["plan_id"]),
+                    "plan_revision": plan_revision,
+                    "plan_sha256": plan_sha256,
                     "width": output["width"],
                     "height": output["height"],
                     "mime": output["mime"],
