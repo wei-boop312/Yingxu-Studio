@@ -39,3 +39,19 @@ Codex 第一轮源码审核认可 R1 方向（Git 根与应用根分离、仓库
 79832af 的两组 CI 均已通过 offline（commerce unit/contracts、frontend unit/build、architect、格式/lint 与 Linux/Windows 静态类型检查）；native 迁移和真实集成返回 0，但两组均止于 browser-production，未执行冷恢复。已从 GitHub 官方 API 下载并校验 PR 组诊断 ZIP：9 个真实生产浏览器用例中 8 个通过，studio 套图闭环在选择 allowed_faces 多选项后等待 aria-expanded=false 超时。组件为多选模式，测试辅助方法只调用 blur，未可靠关闭弹层。
 
 仅修订 e2e/studio.spec.ts 的 choose 辅助方法：选择选项后，只有 aria-expanded 仍为 true 时向当前 combobox 发送 Escape，再执行原有 blur 与闭合断言；单选已关闭时不发 Escape，避免冒泡关闭 Modal。选项定位、角色/名称、闭合断言、8/10 部分交付及全部业务断言保留，未增加等待时间或跳过测试；页面实现未改。Node --check 语法核对与 git diff --check 已通过，实际浏览器和恢复仍待新提交 CI 验证。
+
+## 2026-12-01：WB-W02-ARTIFACT-HYGIENE-01 CI 工件上传清单卫生修订
+
+依据 `W02恢复修复/scope-audit/CODEX-AUDIT-REVIEW.json` 与 `evidence-hygiene.json` 确认的旧工件问题，本轮在冻结 HEAD `77c10df` 的工作树仅做最小可审查补丁：从 `.github/workflows/studio.yml` 的 native `Upload native evidence` 步骤 `upload-artifact.path` 清单移除 `docs/execution/evidence/browser-current.json` 与 `docs/execution/evidence/browser/*.png` 两行。这两行显式把 2026-11-18 Windows 本机、恒定文件名、不随本轮刷新的历史浏览器报告与旧截图打进当前 CI 工件；审阅层已将其列入 `excluded_evidence`，不得作为本轮或本补丁的执行证明。本轮有效证据是 Linux runner 的 `verified-77c10df-browser-production.log`（9 passed）、`browser-controlled-faults.log`（11 passed）与 `native-integration.log`（299 OK）。
+
+仓库内历史文件本身、以及当前证据上传路径 `apps/commerce/work/ci-public/`、`apps/commerce/docs/evidence/*.json`、`apps/commerce/docs/evidence/browser-*.png` 全部保留；未删除测试、断言、历史证据，未改运行流程、依赖、权限、付费控制，未生成额外重复报告，未触碰交付清单覆盖缺口（BR-07）或浏览器 8/10→10/10 增量补齐。offline job 的 `work/offline*` 上传未改。
+
+核对仅标准库文本读写与 `git diff --check` 静态检查；未运行或导入项目模块、单测、原生集成、CI、浏览器、服务/端口/WSL/Docker/GPU/模型，未联网、未付费、未提交/推送。**此补丁待远程隔离 CI 验证**：`77c10df` 先前四检查 CI 全绿是旧提交的结论，不能冒充本补丁通过；本补丁自身尚无 CI 结果，不标 BIZ_CLOSED / EXECUTION_CLOSED / PROJECT_ACCEPTED 或项目完成。产物见 `outputs/映序Studio任务拆分/W02恢复修复/artifact-hygiene/`。
+
+## 2026-12-01：WB-W02-ARTIFACT-HYGIENE-R2 当前截图证据通道补齐
+
+Codex 复核 R1 后指出：删除 `docs/execution/evidence/browser/*.png` 上传条目虽排除了历史截图，但 `apps/commerce/apps/web/e2e/studio.spec.ts` 运行时也把三份**当轮新截图**写到该目录，仅删两行会连带丢失当前视觉证据；「该目录图片均旧」的范围判断过宽，`browser-current.json` 已证明陈旧，不能把同目录所有图片都假定陈旧。本轮在 R1 三份未提交修改之上做最小补齐，不回滚、不重建、不提交推送。
+
+保持 R1 的 `studio.yml` 两行移除与历史文件不变；仅把 `studio.spec.ts` 的 `evidence` 目录从仓库 `docs/execution/evidence/browser` 改为 `apps/commerce/docs/evidence`，三份 screenshot basename 改为 `browser-studio-plan-desktop.png`、`browser-studio-partial-delivery.png`、`browser-studio-mobile.png`，匹配现有上传通道 `apps/commerce/docs/evidence/browser-*.png`。旧 `browser-current.json` 不再进入当前工件；三份新截图改走当前证据通道。测试生成的 `synthetic-studio-partial.zip` 同目录但不匹配 PNG/JSON 上传 glob，未额外上传 ZIP 或凭据。其余 fixture、`commerce`/`python` 路径常量、choose 辅助、全部断言、超时与步骤原样保留；三个新文件名经 `git ls-files` 核对无仓库已跟踪旧副本，checkout 不会带入陈旧同名文件。不修交付清单覆盖缺口或浏览器 8/10→10/10，不变功能需求。
+
+核对仅标准库文本/静态 AST 与 git 只读、`git diff --check`；未运行或导入项目、单测、CI、浏览器、服务，未联网付费、未提交推送。**R2 补丁待 Codex 静态语法核对与远程隔离 CI 验证**：`77c10df` 旧提交四检查全绿不替代本补丁结论，本补丁自身尚无 CI 结果，不标 BIZ_CLOSED / EXECUTION_CLOSED / PROJECT_ACCEPTED 或项目完成。R1 三份产物原样保存在 `artifact-hygiene/`，R2 产物见 `artifact-hygiene/revision-2/`。

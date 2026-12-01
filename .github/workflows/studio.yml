@@ -82,7 +82,5 @@ jobs:
             apps/commerce/work/ci-public/
             apps/commerce/docs/evidence/*.json
             apps/commerce/docs/evidence/browser-*.png
-            docs/execution/evidence/browser-current.json
-            docs/execution/evidence/browser/*.png
           if-no-files-found: error
           retention-days: 7

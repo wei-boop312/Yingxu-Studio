@@ -7,7 +7,7 @@ import path from 'node:path';
 const commerce=fileURLToPath(new URL('../../../',import.meta.url));
 const python=path.join(commerce,process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python');
 const fixture=path.join(commerce,'tests/fixtures/studio/synthetic-sku-a.png');
-const evidence=path.resolve(commerce,'../../docs/execution/evidence/browser');
+const evidence=path.resolve(commerce,'docs/evidence');
 
 test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部分交付',async({page})=>{
  test.setTimeout(240000);
@@ -55,7 +55,7 @@ test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部�
  await page.getByRole('tab',{name:'2 套图策划'}).click();
  await expect(page.getByRole('button',{name:'策划图9',exact:true})).toBeDisabled();
  await expect(page.getByRole('button',{name:'策划图10',exact:true})).toBeDisabled();
- await page.screenshot({path:path.join(evidence,'studio-plan-desktop.png'),fullPage:true});
+ await page.screenshot({path:path.join(evidence,'browser-studio-plan-desktop.png'),fullPage:true});
  for(let number=1;number<=8;number++){
   await page.getByRole('tab',{name:'2 套图策划'}).click();
   await page.getByRole('button',{name:'策划图'+number,exact:true}).click();
@@ -85,12 +85,12 @@ test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部�
  const verification=execFileSync(python,['-c',
   "import sys,json,hashlib; from zipfile import ZipFile; from io import BytesIO; from PIL import Image; z=ZipFile(sys.argv[1]); m=json.loads(z.read('manifest.json')); assert m['delivered_count']==8 and m['total_slots']==10 and m['scope']=='partial'; assert len(m['pending_slots'])==2; assert all(hashlib.sha256(z.read(f['filename'])).hexdigest()==f['sha256'] for f in m['files']); assert all(Image.open(BytesIO(z.read(f['filename']))).size==(1600,1600) for f in m['files']); assert all(not f['real_model_execution'] for f in m['files']); print('8 exact reviewed files; 2 pending; no real-model claim')",zip],{encoding:'utf8'});
  expect(verification).toContain('8 exact reviewed files');
- await page.screenshot({path:path.join(evidence,'studio-partial-delivery.png'),fullPage:true});
+ await page.screenshot({path:path.join(evidence,'browser-studio-partial-delivery.png'),fullPage:true});
  await page.getByRole('button',{name:'保存方案案例'}).click();await expect(page.getByText('案例已保存，未继承到其他SKU',{exact:true})).toBeVisible();
  await page.reload();await expect(page.getByRole('heading',{name:'套图项目',exact:true})).toBeVisible();
  await page.getByRole('tab',{name:'4 文件交付'}).click();await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
  await page.setViewportSize({width:390,height:844});
- await page.screenshot({path:path.join(evidence,'studio-mobile.png'),fullPage:true});
+ await page.screenshot({path:path.join(evidence,'browser-studio-mobile.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
  expect(errors).toEqual([]);
 });
