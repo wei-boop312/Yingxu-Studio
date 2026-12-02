@@ -364,7 +364,7 @@ class ExecutionProtocolTests(ExecutionFixture):
         self.assertEqual(listed.json()["items"][0]["observed_status"], "uncertain")
         live = self.client.get("/api/v1/studio/executions/" + job["id"])
         self.assertEqual(live.json()["status"], "uncertain")
-        with self.assertRaises(psycopg.errors.RaiseException):
+        with self.assertRaises(psycopg.errors.ObjectNotInPrerequisiteState):
             with psycopg.connect(self.owner) as connection:
                 connection.execute(
                     "UPDATE app.studio_execution_notes SET note='rewritten' WHERE id=%s",

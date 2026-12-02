@@ -879,3 +879,7 @@ M3 收尾与回归：`tests/integration/test_studio.py` 导入排序修正、A14
 - 生产浏览器增加明确标注“模拟业务API”的执行UI回归：模拟接受后回复丢失，刷新/重载只查询、不重发；处理意见不解除unknown。该测试不冒充真实后端或模型执行。
 - 独立备份恢复演练新增实际私有回执字节和人工记录夹具，比较恢复后对象版本指向、SHA256和长度，确认提交marker与unknown保留；夹具无宿主调用和真实模型输出。
 - 已观察e718f28实际移动端截图，交付待补项中的内部事实代码改为可读中文；交付机读清单保持原合同字段。
+
+2026-12-02 后续实际失败修正与模型候选：
+- 21053f9原生327用例仅1项ERROR：immutable_record已正确拒绝改写，测试却把SQLSTATE 55000预期为默认P0001。本批只修正异常类别，保留真实拒绝改写断言。
+- 为后续实际运行选用Comfy-Org/Flux-2-Klein-4B的Apache-2.0 VAE候选，固定revision 5b3abca5c0dc1ecd4eaf3340868d09063fc1c965，LFS SHA256 868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3，另用独立文件名，不混同旧Dev仓库VAE。profile仍unverified；下载完整性、宿主加载兼容性和实际V3质量分别验证。
