@@ -65,7 +65,15 @@ class ValidatorBoundaries(unittest.TestCase):
             return
         commit = os.environ.get("GITHUB_SHA")
         run_id = os.environ.get("GITHUB_RUN_ID")
-        if not os.environ.get("CI") or not commit or not run_id:
+        log_ref = os.environ.get("STUDIO_VALIDATOR_LOG_REF")
+        artifact_prefix = os.environ.get("STUDIO_VALIDATOR_ARTIFACT_PREFIX")
+        if (
+            not os.environ.get("CI")
+            or not commit
+            or not run_id
+            or not log_ref
+            or not artifact_prefix
+        ):
             raise AssertionError(
                 "Validator evidence requires complete isolated CI identity"
             )
@@ -98,8 +106,8 @@ class ValidatorBoundaries(unittest.TestCase):
             "assertions": comparisons,
             "result": "PASS" if all(item["ok"] for item in comparisons) else "FAIL",
             "artifact_refs": [
-                "work/offline-architect.log",
-                "work/offline-validator/" + name,
+                log_ref,
+                artifact_prefix + "/" + name,
             ],
             "limitations": [
                 "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."

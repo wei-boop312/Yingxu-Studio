@@ -201,6 +201,20 @@ def checks(scope, destination):
             continue
         log = destination.parent / (destination.stem + "-" + name + ".log")
         child_env = {**env, "PYTHONPATH": str(COMMERCE / "src")}
+        if (
+            name == "architect"
+            and env.get("CI")
+            and env.get("GITHUB_SHA")
+            and env.get("GITHUB_RUN_ID")
+        ):
+            evidence_directory = destination.parent / (destination.stem + "-validator")
+            child_env.update(
+                STUDIO_VALIDATOR_EVIDENCE_DIR=str(evidence_directory),
+                STUDIO_VALIDATOR_LOG_REF=log.relative_to(ROOT).as_posix(),
+                STUDIO_VALIDATOR_ARTIFACT_PREFIX=evidence_directory.relative_to(
+                    ROOT
+                ).as_posix(),
+            )
         with log.open("xb") as stream:
             try:
                 result = subprocess.run(
