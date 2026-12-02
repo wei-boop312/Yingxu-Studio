@@ -1,5 +1,6 @@
 """Freeze reusable structure without inheriting another SKU's evidence."""
 
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -29,10 +30,10 @@ async def frozen_structure(conn, source_project, manifest):
         raise HTTPException(409, "case_structure_unavailable")
     plan = studio.document(plan_raw)
     return {
-        "platform": manifest["platform"],
-        "marketplace": manifest["marketplace"],
-        "language": manifest["language"],
-        "image_use": manifest["image_use"],
+        "platform": manifest.get("platform", source_project["platform"]),
+        "marketplace": manifest.get("marketplace", source_project["marketplace"]),
+        "language": manifest.get("language", source_project["language"]),
+        "image_use": manifest.get("image_use", source_project["image_use"]),
         "category": source_project["category"],
         "output": plan["output_spec"],
         "slots": [
@@ -62,3 +63,31 @@ async def structure(conn, item):
     # Legacy saved cases retain the formal manifest and immutable plan IDs.
     project = await studio.project(conn, item["project_id"])
     return await frozen_structure(conn, project, item["snapshot"]["delivery"])
+
+
+async def production_history(conn, source_project, manifest):
+    positions = {
+        UUID(item["slot_id"]): item["slot_number"]
+        for item in manifest["files"] + manifest.get("pending_slots", [])
+    }
+    rows = await conn.fetch(
+        "SELECT r.id,r.output_id,r.decision,r.critical,r.notes,r.created_at,o.slot_id "
+        "FROM app.studio_reviews r JOIN app.studio_outputs o ON o.id=r.output_id "
+        "WHERE o.project_id=$1 AND o.slot_id=ANY($2::uuid[]) AND r.created_at<=$3 "
+        "ORDER BY r.created_at DESC,r.id DESC LIMIT 200",
+        source_project["id"],
+        list(positions),
+        datetime.fromisoformat(manifest["created_at"]),
+    )
+    return [
+        {
+            "review_id": str(row["id"]),
+            "output_id": str(row["output_id"]),
+            "slot_number": positions[row["slot_id"]],
+            "decision": row["decision"],
+            "critical": row["critical"],
+            "notes": row["notes"],
+            "created_at": row["created_at"].isoformat(),
+        }
+        for row in rows
+    ]

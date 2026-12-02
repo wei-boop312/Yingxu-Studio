@@ -299,4 +299,45 @@ const choose=async(name:string,text:string)=>{
   writeFileSync(path.join(m3Dir,'_browser-observations.json'),
    JSON.stringify(observations,null,2)+'\n');
  }
+ // Reuse the already completed synthetic business flow for the M5 case UI.
+ // These are real application APIs; manually entered metrics are synthetic,
+ // never real marketplace performance or a real V3 quality sign-off.
+ await page.setViewportSize({width:1440,height:1000});
+ const savedCaseResponse=page.waitForResponse(response=>response.url().endsWith('/cases')&&response.request().method()==='POST'&&response.status()===201);
+ await page.getByRole('button',{name:'保存方案案例',exact:true}).first().click();
+ const saveCaseDialog=page.getByRole('dialog',{name:'保存方案案例',exact:true});
+ await saveCaseDialog.getByLabel('经验、失败原因与修改结果').fill('Synthetic fixture: confirmed source, corrected pending evidence, no real marketing result.');
+ await saveCaseDialog.getByRole('button',{name:'确认保存案例',exact:true}).click();
+ const savedCase=await (await savedCaseResponse).json();
+ await page.getByRole('tab',{name:'5 案例与反馈'}).click();
+ const search=page.getByLabel('检索方案案例');await search.fill('合成样例');await search.press('Enter');
+ await page.getByRole('button',{name:'查看与复用',exact:true}).first().click();
+ const caseDialog=page.getByRole('dialog',{name:'案例结构与来源记录'});
+ await expect(caseDialog.getByText('暂无营销效果数据',{exact:true})).toBeVisible();
+ await caseDialog.getByLabel('来源或报告编号').fill('Synthetic browser entry; no real marketing evidence');
+ await caseDialog.getByLabel('统计开始日期').fill('2026-11-01');
+ await caseDialog.getByLabel('统计结束日期').fill('2026-11-30');
+ await caseDialog.getByLabel('曝光',{exact:true}).fill('100');
+ await caseDialog.getByLabel('点击',{exact:true}).fill('5');
+ await caseDialog.getByRole('button',{name:'保存人工反馈',exact:true}).click();
+ await expect(caseDialog.getByText('曝光：100；点击：5；订单：未提供',{exact:true})).toBeVisible();
+ const targetSku=caseDialog.getByLabel('案例复用目标SKU');
+ await targetSku.press('ArrowDown');await targetSku.press('Enter');
+ if(await targetSku.getAttribute('aria-expanded')==='true')await targetSku.press('Escape');
+ await caseDialog.getByLabel('案例新项目标题').fill('Synthetic case structure reuse');
+ const reusedResponse=page.waitForResponse(response=>response.url().endsWith('/reuse')&&response.request().method()==='POST'&&response.status()===201);
+ await caseDialog.getByRole('button',{name:'仅复用结构创建项目',exact:true}).click();
+ const reused=await (await reusedResponse).json();
+ expect(reused.source_case_id).toBe(savedCase.id);expect(reused.outputs).toEqual([]);expect(reused.deliveries).toEqual([]);
+ expect(reused.slots).toHaveLength(10);expect(reused.slots.every((slot:{plan_id:string|null})=>slot.plan_id===null)).toBe(true);
+ await expect(caseDialog).not.toBeVisible();
+ await expect(page.getByText(/已验收 0\/10 张/)).toBeVisible();
+ expect(errors).toEqual([]);
+ await page.screenshot({path:path.join(evidence,'browser-studio-case-reuse.png'),fullPage:true});
+ writeFileSync(path.join(evidence,'studio-case-browser.json'),JSON.stringify({
+  scope:'native-app-and-browser-with-synthetic-product-and-manually-entered-synthetic-marketing-counts',
+  commit_sha:process.env.GITHUB_SHA||null,case_id:savedCase.id,reused_project_id:reused.id,
+  observed_reused_slots:reused.slots.length,observed_reused_outputs:reused.outputs.length,
+  observed_reused_deliveries:reused.deliveries.length,real_model_execution:false,real_marketing_data:false,
+ },null,2)+'\n');
 });

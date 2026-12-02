@@ -4,11 +4,12 @@ import {api,errorText} from '../api';
 import type {Project,Sku} from './types';
 
 type CaseRow={id:string;title:string;lessons:string;created_at:string;feedback_count:number;
- snapshot:{delivery:{sku_code:string;marketplace:string;language:string;delivered_count:number;total_slots:number}}};
+ snapshot:{delivery:{sku_code:string;marketplace:string;language:string;delivered_count:number;total_slots:number};production_history?:{review_id:string;slot_number:number;decision:string;notes:string;created_at:string}[]}};
 type Feedback={id:string;source:string;period_start:string;period_end:string;created_at:string;
  counts:{impressions:number|null;clicks:number|null;orders:number|null}};
-type Detail=CaseRow&{feedback:Feedback[];reusable_structure:{slots:{title:string;purpose:string;required_fact_keys:string[]}[]}};
+type Detail=Omit<CaseRow,'feedback_count'>&{feedback:Feedback[];reusable_structure:{slots:{title:string;purpose:string;required_fact_keys:string[]}[]}};
 type FeedbackInput={source:string;period_start:string;period_end:string;counts:Feedback['counts']};
+const reviewLabels:Record<string,string>={passed:'通过',rework:'返工',insufficient_evidence:'证据不足'};
 
 export function StudioCases({skus,disabled,onCreated}:{skus:Sku[];disabled:boolean;onCreated:(project:Project)=>Promise<void>}){
  const [rows,setRows]=useState<CaseRow[]>([]),[query,setQuery]=useState(''),[loading,setLoading]=useState(false);
@@ -80,6 +81,7 @@ export function StudioCases({skus,disabled,onCreated}:{skus:Sku[];disabled:boole
    {error&&<Alert type="error" showIcon message={error}/>}
    {!detail?<Empty description="正在读取案例"/>:<Space direction="vertical" style={{width:'100%'}}>
     <h3>{detail.title}</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{detail.lessons}</p>
+    {!!detail.snapshot.production_history?.length&&<details><summary>交付前制作与审核记录（最近200条以内）</summary>{detail.snapshot.production_history.map(item=><article key={item.review_id}><small>图{item.slot_number} · {reviewLabels[item.decision]||'待核对'} · {new Date(item.created_at).toLocaleString()}</small><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{item.notes}</p></article>)}</details>}
     <p>来源SKU：{detail.snapshot.delivery.sku_code}；本方案包含 {detail.reusable_structure.slots.length} 个图号。</p>
     <Alert type="info" showIcon message="新项目需要按目标SKU重新确认资料、策划、制作和审核；不会继承历史交付资格。"/>
     <Form form={reuseForm} layout="vertical" onFinish={reuse} disabled={disabled||saving}>

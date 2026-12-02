@@ -1,5 +1,6 @@
 """Native synthetic case reuse/feedback; no real marketing or model proof."""
 
+import json
 from uuid import uuid4
 
 import psycopg
@@ -112,13 +113,16 @@ class StudioCaseTests(AssetFixture):
                 "output_ids": [self.output["id"]],
             },
         )
+        self.case_payload = {
+            "delivery_id": delivered["id"],
+            "title": "Searchable synthetic case",
+            "lessons": "Preserve unknowns and rebind evidence",
+        }
+        self.case_key = str(uuid4())
         self.case = self.write(
             "/projects/" + self.project["id"] + "/cases",
-            {
-                "delivery_id": delivered["id"],
-                "title": "Searchable synthetic case",
-                "lessons": "Preserve unknowns and rebind evidence",
-            },
+            self.case_payload,
+            key=self.case_key,
         )
 
     def test_search_and_reuse_require_target_evidence_without_inherited_output_or_review(self):
@@ -126,6 +130,14 @@ class StudioCaseTests(AssetFixture):
         self.assertEqual(found.status_code, 200, found.text)
         self.assertIn(self.case["id"], [item["id"] for item in found.json()["items"]])
         self.assertIsNone(self.case["marketing_data"])
+        self.assertEqual(
+            self.case["production_history"][0]["notes"], "Compared synthetic fixture only"
+        )
+        saved_again = self.write(
+            "/projects/" + self.project["id"] + "/cases", self.case_payload, key=self.case_key
+        )
+        self.assertEqual(saved_again["id"], self.case["id"])
+        self.assertTrue(saved_again["idempotent_replay"])
         new_product = self.client.post(
             "/api/v1/products",
             json={"name": "Synthetic B", "category": "generic"},
@@ -196,6 +208,34 @@ class StudioCaseTests(AssetFixture):
             headers=self.write_headers(),
         )
         self.assertEqual(changed.status_code, 409, changed.text)
+
+    def test_legacy_case_reconstructs_structure_from_formal_manifest_and_plan(self):
+        identity = uuid4()
+        manifest = {
+            key: value
+            for key, value in self.case["delivery"].items()
+            if key not in ("platform", "image_use")
+        }
+        snapshot = {
+            "delivery": manifest,
+            "marketing_data": None,
+            "reuse_policy": "Rebind evidence and review",
+        }
+        with psycopg.connect(self.owner) as connection:
+            connection.execute(
+                "INSERT INTO app.studio_cases(id,user_id,project_id,delivery_id,title,lessons,snapshot) "
+                "VALUES(%s,%s,%s,%s,'Legacy synthetic case','Legacy notes',%s::jsonb)",
+                (
+                    identity,
+                    self.user,
+                    self.project["id"],
+                    self.case_payload["delivery_id"],
+                    json.dumps(snapshot),
+                ),
+            )
+        restored = self.client.get("/api/v1/studio/cases/" + str(identity))
+        self.assertEqual(restored.status_code, 200, restored.text)
+        self.assertEqual(restored.json()["reusable_structure"], self.case["reusable_structure"])
 
     def test_cases_and_feedback_cannot_cross_users(self):
         other, password = uuid4(), "synthetic case isolation password"

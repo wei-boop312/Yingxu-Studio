@@ -483,9 +483,34 @@ async def download_delivery(delivery_id: UUID, request: Request, user=Depends(cu
 
 @router.post("/projects/{project_id}/cases", status_code=201)
 async def save_case(
-    project_id: UUID, body: CaseWrite, request: Request, user=Depends(current_user)
+    project_id: UUID,
+    body: CaseWrite,
+    request: Request,
+    idempotency_key: str | None = Header(default=None, min_length=1, max_length=200),
+    user=Depends(current_user),
 ):
+    identity = (
+        uuid5(user["id"], "studio-case-save:" + idempotency_key) if idempotency_key else uuid4()
+    )
     async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
+        if idempotency_key:
+            await conn.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended($1,0))", str(identity)
+            )
+            prior = await conn.fetchrow("SELECT * FROM app.studio_cases WHERE id=$1", identity)
+            if prior:
+                if (
+                    prior["project_id"] != project_id
+                    or prior["delivery_id"] != body.delivery_id
+                    or prior["title"] != body.title
+                    or prior["lessons"] != body.lessons
+                ):
+                    raise HTTPException(409, "idempotency_conflict")
+                return {
+                    "id": identity,
+                    **studio.document(prior["snapshot"]),
+                    "idempotent_replay": True,
+                }
         view = await studio.view(conn, project_id)
         delivery = next(
             (
@@ -508,9 +533,11 @@ async def save_case(
                 "facts_and_reviews_apply_only_to_source_sku": True,
             },
             "marketing_data": None,
+            "production_history": await studio_cases.production_history(
+                conn, view, delivery["manifest"]
+            ),
             "reuse_policy": "Rebind product evidence and review; no SKU facts or approvals inherited.",
         }
-        identity = uuid4()
         await conn.execute(
             "INSERT INTO app.studio_cases(id,user_id,project_id,delivery_id,title,lessons,snapshot) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb)",
             identity,
@@ -535,7 +562,9 @@ async def list_cases(
             "items": [
                 {**dict(r), "snapshot": studio.document(r["snapshot"])}
                 for r in await conn.fetch(
-                    "SELECT c.*,(SELECT count(*) FROM app.studio_case_feedback f WHERE f.case_id=c.id)::integer AS feedback_count "
+                    "SELECT c.id,c.user_id,c.project_id,c.delivery_id,c.title,c.lessons,c.created_at,"
+                    "c.snapshot-'production_history' AS snapshot,"
+                    "(SELECT count(*) FROM app.studio_case_feedback f WHERE f.case_id=c.id)::integer AS feedback_count "
                     "FROM app.studio_cases c WHERE ($1::text IS NULL OR c.title ILIKE $1 OR c.lessons ILIKE $1) "
                     "ORDER BY c.created_at DESC,c.id DESC LIMIT 200",
                     "%" + q + "%" if q else None,
