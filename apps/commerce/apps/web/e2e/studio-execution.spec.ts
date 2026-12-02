@@ -64,10 +64,14 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  await page.goto('/#suites');
  await page.getByRole('tab',{name:'3 制作与审核'}).click();
  await page.getByRole('button',{name:'检查连接与资源'}).click();
- const start=page.getByRole('button',{name:'开始制作',exact:true});
+ // Loading icons can change the accessible name; retain the same slot action
+ // locator while asserting that its enabled/disabled state really changes.
+ const start=page.locator('.execution-slot').first().locator('.execution-slot-heading').getByRole('button');
  await expect(start).toBeEnabled();await start.click();
  await expect(start).toBeDisabled();
  await expect.poll(()=>posts).toBe(1);
+ await expect(page.getByText('操作结果尚未确认。请刷新记录核对，避免重复提交。',{exact:true})).toBeVisible();
+ await expect(start).toBeDisabled();
  await page.getByRole('button',{name:'刷新执行记录',exact:true}).click();
  await expect(page.getByText('状态待核实',{exact:true})).toBeVisible();
  await page.reload();

@@ -8,6 +8,7 @@ import type {UnderstoodAppearance} from '../AppearanceUnderstanding';
 import type {Project,ProjectRow,Sku,Slot,Output} from './types';
 import {StudioExecutionController} from './StudioExecutionController';
 import {StudioOutputSpec} from './StudioOutputSpec';
+import {StudioCases} from './StudioCases';
 import './studio.css';
 
 const faceOptions=['FRONT','BACK','LEFT','RIGHT','TOP','BOTTOM','UNKNOWN'].map((value,i)=>({value,label:['正面','背面','左面','右面','顶面','底面','未知'][i]}));
@@ -93,6 +94,7 @@ export function StudioSuite({owner,products,live,onRefreshProducts}:{owner:strin
     {title:'查看',render:(_,o)=><a href={'/api/v1/studio/outputs/'+o.id+'/download'}>下载草稿</a>}
    ]}/><Space wrap><Button disabled={busy||!selectedOutputs.length} onClick={()=>makeDelivery('draft')}>整理草稿包</Button><Button aria-label="创建正式交付" type="primary" loading={busy} disabled={!selectedOutputs.length} onClick={()=>makeDelivery('formal')}>创建正式交付</Button></Space></Card>
     <Card title="交付记录与待补项">{project.deliveries.length?project.deliveries.map(d=><div className="suite-delivery" key={d.id}><b>{d.mode==='formal'?'正式交付':'草稿'} · {d.manifest.delivered_count}/{d.manifest.total_slots}张</b><Tag>{d.status==='ready'?(d.manifest.scope==='complete'?'完整范围':'部分范围'):d.status==='failed'?'打包失败':'整理中'}</Tag>{d.status==='ready'&&<a href={'/api/v1/studio/deliveries/'+d.id+'/download'}>下载独立图片和清单</a>}<p>{d.manifest.pending_slots.map(s=>'图'+s.slot_number+' '+pendingReason(s.reason)).join('；')}</p>{d.mode==='formal'&&d.status==='ready'&&<Button size="small" disabled={busy} onClick={()=>act(async()=>{await post('/studio/projects/'+project.id+'/cases',{delivery_id:d.id,title:project.title,lessons:'已验收方案。复用时须重新绑定当前商品证据；暂无营销效果数据。'});message.success('案例已保存，未继承到其他SKU')})}>保存方案案例</Button>}</div>):<Empty description="尚无交付记录"/>}<Alert type="info" message="正式交付只使用验收过的文件字节；未核实的平台要求仍需按目标市场复核。"/></Card></Space>}
+  ,{key:'cases',label:'5 案例与反馈',children:<StudioCases skus={skus} disabled={busy} onCreated={async created=>{await refreshLists();await loadProject(created.id);setTab('evidence');message.success('已复用图号结构，请按目标SKU重新确认资料与审核')}}/>}
   ]}/>
  </>:<Empty description="先建立SKU和制作项目，再归档真实商品资料"/>;
  return <section className="studio-suite" aria-label="套图项目工作台"><Card><Space wrap><Select virtual={false} aria-label="选择制作项目" placeholder="选择制作项目" style={{width:300,maxWidth:'100%',minWidth:0}} disabled={busy} value={selectedId} onChange={id=>{setSelectedOutputs([]);loadProject(id).catch(e=>message.error(failText(e)))}} options={projects.map(p=>({value:p.id,label:p.title+' · '+p.sku_code+' · '+p.marketplace+'/'+p.language}))}/><Button onClick={()=>setCreate('product')} disabled={busy}>新建商品</Button><Button onClick={()=>setCreate('sku')} disabled={busy}>新建SKU</Button><Button type="primary" onClick={()=>setCreate('project')} disabled={busy||!skus.length}>新建制作项目</Button><Button onClick={()=>act(reload)} disabled={busy}>刷新项目</Button></Space></Card>{body}

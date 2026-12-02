@@ -1127,7 +1127,7 @@
       "id": "T05-03",
       "phase": "M5",
       "title": "建立最小案例回流",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T05-02"
       ],

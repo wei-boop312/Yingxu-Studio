@@ -1,5 +1,6 @@
 import hashlib
 import json
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -187,6 +188,37 @@ class CaseWrite(StrictModel):
     delivery_id: UUID
     title: Text
     lessons: str = Field(strict=True, min_length=1, max_length=8000)
+
+
+class CaseReuseWrite(StrictModel):
+    sku_id: UUID
+    title: Text
+
+
+class MarketingCounts(StrictModel):
+    impressions: int | None = Field(default=None, strict=True, ge=0, le=10**12)
+    clicks: int | None = Field(default=None, strict=True, ge=0, le=10**12)
+    orders: int | None = Field(default=None, strict=True, ge=0, le=10**12)
+
+    @model_validator(mode="after")
+    def at_least_one_observation(self):
+        if all(value is None for value in self.model_dump().values()):
+            raise ValueError("at_least_one_reported_count_required")
+        return self
+
+
+class CaseFeedbackWrite(StrictModel):
+    id: UUID
+    source: str = Field(strict=True, min_length=1, max_length=1000)
+    period_start: date
+    period_end: date
+    counts: MarketingCounts
+
+    @model_validator(mode="after")
+    def valid_period_and_source(self):
+        if self.period_end < self.period_start or not self.source.strip():
+            raise ValueError("invalid_feedback_period_or_source")
+        return self
 
 
 def digest(value):

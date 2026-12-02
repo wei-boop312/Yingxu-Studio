@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4, uuid5
 
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 
 from visual_platform.api.auth import current_user
@@ -17,7 +17,7 @@ from visual_platform.domain.studio.contracts import (
     ReviewWrite,
     digest,
 )
-from visual_platform.services import studio, studio_files
+from visual_platform.services import studio, studio_cases, studio_files
 from visual_platform.storage.s3 import StorageError
 
 router = APIRouter(prefix="/api/v1/studio", tags=["studio"])
@@ -499,6 +499,14 @@ async def save_case(
             raise HTTPException(409, "formal_delivery_required")
         snapshot = {
             "delivery": delivery["manifest"],
+            "reusable_structure": await studio_cases.frozen_structure(
+                conn, view, delivery["manifest"]
+            ),
+            "source_scope": {
+                "sku_id": str(view["sku_id"]),
+                "project_id": str(project_id),
+                "facts_and_reviews_apply_only_to_source_sku": True,
+            },
             "marketing_data": None,
             "reuse_policy": "Rebind product evidence and review; no SKU facts or approvals inherited.",
         }
@@ -517,13 +525,20 @@ async def save_case(
 
 
 @router.get("/cases")
-async def list_cases(request: Request, user=Depends(current_user)):
+async def list_cases(
+    request: Request,
+    q: str | None = Query(default=None, max_length=200),
+    user=Depends(current_user),
+):
     async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
         return {
             "items": [
                 {**dict(r), "snapshot": studio.document(r["snapshot"])}
                 for r in await conn.fetch(
-                    "SELECT * FROM app.studio_cases ORDER BY created_at DESC LIMIT 200"
+                    "SELECT c.*,(SELECT count(*) FROM app.studio_case_feedback f WHERE f.case_id=c.id)::integer AS feedback_count "
+                    "FROM app.studio_cases c WHERE ($1::text IS NULL OR c.title ILIKE $1 OR c.lessons ILIKE $1) "
+                    "ORDER BY c.created_at DESC,c.id DESC LIMIT 200",
+                    "%" + q + "%" if q else None,
                 )
             ]
         }

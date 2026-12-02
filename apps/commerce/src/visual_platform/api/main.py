@@ -17,6 +17,7 @@ from visual_platform.api import (
     quotes,
     reviews,
     rules,
+    studio_cases,
     studio_connections,
     studio_execution_history,
     studio_outputs,
@@ -161,6 +162,7 @@ def create_app(settings: Settings | None = None):
     app.include_router(studio_execution_history.router)
     app.include_router(studio_projects.router)
     app.include_router(studio_outputs.router)
+    app.include_router(studio_cases.router)
     app.add_middleware(RequestTelemetry)
     return app
 
