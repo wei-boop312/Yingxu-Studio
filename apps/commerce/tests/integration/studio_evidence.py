@@ -887,7 +887,7 @@ def summarize(args):
         "remaining_scope": [
             "M0-M2 规定证据产物仍待后续真实测试后落盘",
             "A05 两会话同一意图覆盖待复核",
-            "真实第二 SKU 质量、ComfyUI 真实连接与真实画质 M4/M5 保持未验收",
+            "真实 V3 十图质量、ComfyUI 真实连接与真实画质 M4/M5 保持未验收；合成 B 仅验证隔离",
         ],
         "not_signed": ["BIZ_CLOSED", "EXECUTION_CLOSED", "PROJECT_ACCEPTED"],
     }

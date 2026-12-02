@@ -242,8 +242,8 @@
   {
     "id": "A25",
     "phase": "M5",
-    "title": "真实双 SKU 和增量补齐",
-    "expected": "A 完成 8/10 到 10/10，B 的实质差异得到验证，修改只推进相关图。",
+    "title": "真实 V3 增量补齐与合成 SKU 隔离",
+    "expected": "真实 A 完成 8/10 到 10/10；合成 B 的差异与禁止借用得到验证，修改只推进相关图；不虚构第二个真实 SKU。",
     "owner_task": "T05-01",
     "result": "NOT_RUN",
     "commit_sha": null,
