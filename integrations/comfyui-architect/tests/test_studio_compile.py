@@ -247,6 +247,11 @@ class InferenceCompile(unittest.TestCase):
         classes = {n["class_type"] for n in compiled["api_prompt"].values()}
         self.assertIn("KSampler", classes)
         self.assertIn("CheckpointLoaderSimple", classes)
+        sampler = next(
+            n for n in compiled["api_prompt"].values() if n["class_type"] == "KSampler"
+        )
+        self.assertIs(type(sampler["inputs"]["cfg"]), float)
+        self.assertIs(type(sampler["inputs"]["denoise"]), float)
         self.assertTrue(compiled["validation"]["execution_ready"])
         self.assertEqual(compiled["execution_kind"], IMAGE_INFERENCE)
         self.assertTrue(compiled["real_model_execution"])

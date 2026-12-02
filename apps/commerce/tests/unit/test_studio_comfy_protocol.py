@@ -7,6 +7,7 @@ fail-closed behaviour that the real ComfyUI path must keep: marker before the
 only POST, no resubmission on a lost reply, no claiming of foreign outputs.
 """
 
+import copy
 import hashlib
 import json
 import unittest
@@ -520,6 +521,65 @@ class OutputIdentityTests(unittest.TestCase):
         truncated["prompt"] = truncated["prompt"][:2]
         with self.assertRaisesRegex(ValueError, "host_history_identity_mismatch"):
             self.worker.verify_history(self.job, truncated)
+
+    def test_history_float_coercion_requires_frozen_float_contract_and_exact_value(self):
+        record = self.record()
+        expected = copy.deepcopy(record["prompt"][2])
+        expected["float-node"] = {"class_type": "CFGGuider", "inputs": {"cfg": 1}}
+        sha = digest(expected)
+        self.job["snapshot"].update(api_prompt=expected, workflow_sha256=sha)
+        record["prompt"][2] = copy.deepcopy(expected)
+        record["prompt"][2]["float-node"]["inputs"]["cfg"] = 1.0
+        record["prompt"][3]["workflow_sha256"] = sha
+        frozen = {"CFGGuider": {"input": {"required": {"cfg": ["FLOAT", {"min": 0}]}}}}
+        self.assertNotEqual(digest(record["prompt"][2]), sha)
+        self.worker.verify_history(self.job, record, frozen)
+        self.assertEqual(expected["float-node"]["inputs"]["cfg"], 1)
+        self.assertIs(type(record["prompt"][2]["float-node"]["inputs"]["cfg"]), float)
+        with self.assertRaisesRegex(ValueError, "host_history_identity_mismatch"):
+            self.worker.verify_history(self.job, record)
+        wrong_contract = {"CFGGuider": {"input": {"required": {"cfg": ["INT", {}]}}}}
+        with self.assertRaisesRegex(ValueError, "host_history_identity_mismatch"):
+            self.worker.verify_history(self.job, record, wrong_contract)
+        for value in (True, 1.0001, 2.0, "1"):
+            changed = copy.deepcopy(record)
+            changed["prompt"][2]["float-node"]["inputs"]["cfg"] = value
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(ValueError, "host_history_identity_mismatch"),
+            ):
+                self.worker.verify_history(self.job, changed, frozen)
+        changed = copy.deepcopy(record)
+        changed["prompt"][2]["float-node"]["class_type"] = "ForeignGuider"
+        with self.assertRaisesRegex(ValueError, "host_history_identity_mismatch"):
+            self.worker.verify_history(self.job, changed, frozen)
+
+
+class FrozenCatalogTests(unittest.IsolatedAsyncioTestCase):
+    async def test_receipt_and_catalog_digests_are_both_required(self):
+        job = build_job()
+        worker, _, _ = make_worker(job)
+        nodes = object_info()
+        raw = json.dumps({"object_info": nodes}).encode()
+        job["snapshot"] = {
+            "environment": {
+                "bucket": worker.storage.bucket,
+                "object_key": "owned-environment",
+                "storage_version_id": "immutable-v1",
+                "byte_size": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            },
+            "object_info_sha256": digest(nodes),
+        }
+        worker.storage.get = lambda *args, **kwargs: (raw, "application/json", None)
+        self.assertEqual(await worker.frozen_catalog(job), nodes)
+        job["snapshot"]["object_info_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "frozen_node_catalog_digest_mismatch"):
+            await worker.frozen_catalog(job)
+        job["snapshot"]["object_info_sha256"] = digest(nodes)
+        job["snapshot"]["environment"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "frozen_environment_receipt_integrity_mismatch"):
+            await worker.frozen_catalog(job)
 
 
 if __name__ == "__main__":

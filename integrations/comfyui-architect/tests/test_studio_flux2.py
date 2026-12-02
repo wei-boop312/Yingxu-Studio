@@ -152,6 +152,8 @@ class Flux2CompilerTests(unittest.TestCase):
         result = self.compile()
         self.assertTrue(result["validation"]["execution_ready"])
         graph = result["api_prompt"]
+        self.assertIs(type(graph["5"]["inputs"]["megapixels"]), float)
+        self.assertIs(type(graph["16"]["inputs"]["cfg"]), float)
         self.assertEqual(graph["1"]["inputs"]["image"], self.name)
         self.assertEqual(graph["10"]["inputs"]["latent"], ["9", 0])
         self.assertEqual(graph["11"]["inputs"]["latent"], ["9", 0])

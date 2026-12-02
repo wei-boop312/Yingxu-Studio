@@ -27,6 +27,7 @@ import hashlib
 import importlib
 import json
 import os
+from copy import deepcopy
 from types import SimpleNamespace
 from uuid import UUID, uuid4, uuid5
 
@@ -275,7 +276,78 @@ class StudioComfyWorker:
             },
         )
 
-    def verify_history(self, job, record):
+    def graph_matches(self, job, actual, object_info=None):
+        """Allow only lossless host INT-literal -> declared FLOAT coercion.
+
+        Comfy validates FLOAT inputs in place (1 becomes 1.0). Never apply a
+        generic numeric/equality fallback: booleans, INT sockets, links, class
+        changes and unknown fields must remain bound by the original digest.
+        """
+        snapshot = job["snapshot"]
+        if digest(actual) == snapshot["workflow_sha256"]:
+            return True
+        expected = snapshot.get("api_prompt")
+        if (
+            not isinstance(expected, dict)
+            or not isinstance(actual, dict)
+            or not isinstance(object_info, dict)
+        ):
+            return False
+        if digest(expected) != snapshot["workflow_sha256"]:
+            return False
+        normalized = deepcopy(actual)
+        for node_id, node in expected.items():
+            observed = normalized.get(node_id)
+            if not isinstance(node, dict) or not isinstance(observed, dict):
+                continue
+            if observed.get("class_type") != node.get("class_type"):
+                continue
+            definitions = object_info.get(node.get("class_type"), {}).get("input", {})
+            for field, value in node.get("inputs", {}).items():
+                received = observed.get("inputs", {}).get(field)
+                definition = next(
+                    (
+                        definitions.get(group, {}).get(field)
+                        for group in ("required", "optional")
+                        if field in definitions.get(group, {})
+                    ),
+                    None,
+                )
+                if (
+                    type(value) is int
+                    and type(received) is float
+                    and received == value
+                    and isinstance(definition, list)
+                    and definition
+                    and definition[0] == "FLOAT"
+                ):
+                    observed["inputs"][field] = value
+        return digest(normalized) == snapshot["workflow_sha256"]
+
+    async def frozen_catalog(self, job):
+        """Read the exact immutable environment receipt, never current host types."""
+        receipt = job["snapshot"].get("environment", {})
+        if not isinstance(receipt, dict) or receipt.get("bucket") != self.storage.bucket:
+            raise ValueError("frozen_environment_receipt_required")
+        raw, _, _ = await asyncio.to_thread(
+            self.storage.get,
+            receipt["object_key"],
+            version=receipt["storage_version_id"],
+            limit=20 * 1024 * 1024,
+        )
+        if len(raw) != receipt["byte_size"] or hashlib.sha256(raw).hexdigest() != receipt["sha256"]:
+            raise ValueError("frozen_environment_receipt_integrity_mismatch")
+        nodes = json.loads(raw)["object_info"]
+        if digest(nodes) != job["snapshot"]["object_info_sha256"]:
+            raise ValueError("frozen_node_catalog_digest_mismatch")
+        return nodes
+
+    async def observed_graph_matches(self, job, graph):
+        if self.graph_matches(job, graph):
+            return True
+        return self.graph_matches(job, graph, await self.frozen_catalog(job))
+
+    def verify_history(self, job, record, object_info=None):
         """Only accept history provably produced by this intent and snapshot."""
         prompt = record.get("prompt", [])
         snapshot = job["snapshot"]
@@ -284,7 +356,7 @@ class StudioComfyWorker:
             len(prompt) < 4
             or prompt[1] != job["prompt_id"]
             or not isinstance(prompt[2], dict)
-            or digest(prompt[2]) != snapshot["workflow_sha256"]
+            or not self.graph_matches(job, prompt[2], object_info)
             or extra.get("yingxu_intent_id") != job["id"]
             or extra.get("workflow_sha256") != snapshot["workflow_sha256"]
         ):
@@ -324,7 +396,12 @@ class StudioComfyWorker:
         return image, name
 
     async def finish(self, job, record):
-        self.verify_history(job, record)
+        prompt = record.get("prompt")
+        if not isinstance(prompt, list) or len(prompt) < 4 or not isinstance(prompt[2], dict):
+            raise ValueError("host_history_identity_mismatch")
+        graph = prompt[2]
+        nodes = None if self.graph_matches(job, graph) else await self.frozen_catalog(job)
+        self.verify_history(job, record, nodes)
         await self.preserve(job, "history", json.dumps(record, sort_keys=True).encode())
         status = record.get("status", {})
         if status.get("status_str") == "error":
@@ -414,7 +491,7 @@ class StudioComfyWorker:
             for row in queue.get(name, []):
                 if len(row) >= 4 and row[1] == job["prompt_id"]:
                     if (
-                        digest(row[2]) != job["snapshot"]["workflow_sha256"]
+                        not await self.observed_graph_matches(job, row[2])
                         or row[3].get("yingxu_intent_id") != job["id"]
                     ):
                         raise ValueError("host_queue_identity_mismatch")

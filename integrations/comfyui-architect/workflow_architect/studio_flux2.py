@@ -83,7 +83,7 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
             "ImageScaleToTotalPixels",
             image=["1", 0],
             upscale_method="nearest-exact",
-            megapixels=workflow["reference_megapixels"],
+            megapixels=float(workflow["reference_megapixels"]),
             resolution_steps=workflow["reference_resolution_steps"],
         ),
         "6": node("GetImageSize", image=["5", 0]),
@@ -105,7 +105,7 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
             model=["2", 0],
             positive=["10", 0],
             negative=["11", 0],
-            cfg=workflow["cfg"],
+            cfg=float(workflow["cfg"]),
         ),
         "17": node(
             "SamplerCustomAdvanced",

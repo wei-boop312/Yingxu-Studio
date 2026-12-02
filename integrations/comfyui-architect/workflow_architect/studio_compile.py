@@ -443,10 +443,10 @@ def compile_image_inference(plan, object_info, input_name, intent_id, profile, b
                 "latent_image": ["5", 0],
                 "seed": workflow["seed"],
                 "steps": workflow["steps"],
-                "cfg": workflow["cfg"],
+                "cfg": float(workflow["cfg"]),
                 "sampler_name": workflow["sampler"],
                 "scheduler": workflow["scheduler"],
-                "denoise": workflow["denoise"],
+                "denoise": float(workflow["denoise"]),
             },
         },
         "7": {
