@@ -81,7 +81,8 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  expect(posts).toBe(1);
  await page.getByRole('button',{name:'查看或记录处理意见'}).click();
  const execution=page.getByLabel('选择执行记录');
- await execution.press('ArrowDown');await execution.press('Enter');await execution.press('Escape');
+ await execution.press('ArrowDown');await execution.press('Enter');
+ if(await execution.getAttribute('aria-expanded')==='true')await execution.press('Escape');
  await page.getByLabel('处理意见',{exact:true}).fill('Synthetic operator note: retain unknown and do not resubmit.');
  await page.getByRole('button',{name:'保存处理意见'}).click();
  await expect.poll(()=>notePosts).toBe(1);
@@ -91,7 +92,8 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  await page.screenshot({path:path.join(evidence,'browser-studio-execution-unknown-mock.png'),fullPage:true});
  const unknownStatus=records[0].status;
  await expect(page.getByRole('button',{name:'保存处理意见'})).not.toHaveClass(/ant-btn-loading/);
- await page.keyboard.press('Escape');
+ const closeNotes=page.getByRole('button',{name:'关闭处理记录',exact:true});
+ await expect(closeNotes).toBeEnabled();await closeNotes.click();
  await expect(page.getByRole('dialog',{name:'执行处理记录'})).not.toBeVisible();
  configurationUnavailable=true;records[0].status='failed';
  await page.getByRole('button',{name:'刷新执行记录',exact:true}).click();

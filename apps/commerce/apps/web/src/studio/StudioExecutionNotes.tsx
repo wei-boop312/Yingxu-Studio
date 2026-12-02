@@ -37,7 +37,7 @@ export function StudioExecutionNotes({records,readOnly}:{records:ExecutionIntent
  };
  return <>
   <Button disabled={!records.length} onClick={()=>setOpen(true)}>查看或记录处理意见</Button>
-  <Modal title="执行处理记录" open={open} footer={null} onCancel={()=>!saving&&setOpen(false)}>
+  <Modal title="执行处理记录" open={open} footer={<Button disabled={saving} onClick={()=>setOpen(false)}>关闭处理记录</Button>} onCancel={()=>!saving&&setOpen(false)}>
    <Space direction="vertical" style={{width:'100%'}}>
     <Alert type="info" showIcon message="处理意见只追加记录，不会改变执行或费用状态，也不会重新提交制作。"/>
     <Select style={{width:'100%'}} aria-label="选择执行记录" value={selected} disabled={saving}

@@ -1,0 +1,24 @@
+{
+  "source_head": "8e1ba5ddfd5b1a1b5f8e71c4f5b37f6a4462d208",
+  "runner_merge": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "verified_parents": [
+    "7a8d866b770d210d64cc69b8036537cb33363d51",
+    "8e1ba5ddfd5b1a1b5f8e71c4f5b37f6a4462d208"
+  ],
+  "source": "GitHub commit API parent records",
+  "run": 46923257876,
+  "job": 143610640253,
+  "artifact": 15630516442,
+  "artifact_sha256": "94323978b127619f002d0bbd890ea7b68f2842a9c9236b660c0324d8fdf33be0",
+  "reports": [
+    "validator-port-cases.json",
+    "validator-graph-cases.json",
+    "node-contract-cases.json",
+    "node-boundary-cases.json",
+    "node-required-and-unknown-cases.json",
+    "public-entry-regression.json",
+    "registry-snapshot.json"
+  ],
+  "scope": "Actual synthetic validator observations at source_head; not latest-head acceptance or live host validation",
+  "gates_signed": []
+}

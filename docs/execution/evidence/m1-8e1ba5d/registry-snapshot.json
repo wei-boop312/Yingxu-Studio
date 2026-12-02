@@ -1,0 +1,155 @@
+{
+  "case_id": "A03",
+  "task_id": "T01-02",
+  "commit_sha": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "started_at": "2026-12-02T16:13:08.728661+00:00",
+  "run_id": "46923257876",
+  "environment_id": "isolated-ci-synthetic-node-catalog",
+  "verification_level": "L2",
+  "fixture_manifest_hash": "93e1e167b0a29f17ed2de259a21c51744f109e57cd4935847a451f83f17dbb0d",
+  "expected": "Each named comparison must match its actual validator observation.",
+  "observed": {
+    "nodes": {
+      "FixtureImage": {
+        "class_name": "FixtureImage",
+        "inputs": [
+          {
+            "name": "steps",
+            "type": "INT",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "control_after_generate": null,
+            "minimum": 1,
+            "maximum": 50,
+            "enum_values": [],
+            "force_input": false
+          },
+          {
+            "name": "strength",
+            "type": "FLOAT",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "control_after_generate": null,
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "enum_values": [],
+            "force_input": false
+          },
+          {
+            "name": "enabled",
+            "type": "BOOLEAN",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "control_after_generate": null,
+            "minimum": null,
+            "maximum": null,
+            "enum_values": [],
+            "force_input": false
+          },
+          {
+            "name": "label",
+            "type": "STRING",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "control_after_generate": null,
+            "minimum": null,
+            "maximum": null,
+            "enum_values": [],
+            "force_input": false
+          },
+          {
+            "name": "mode",
+            "type": "COMBO",
+            "required": true,
+            "default": 1,
+            "choices": [
+              "1",
+              "2"
+            ],
+            "control_after_generate": null,
+            "minimum": null,
+            "maximum": null,
+            "enum_values": [
+              1,
+              2
+            ],
+            "force_input": false
+          }
+        ],
+        "outputs": [
+          "IMAGE"
+        ],
+        "output_names": [],
+        "category": ""
+      },
+      "FixturePass": {
+        "class_name": "FixturePass",
+        "inputs": [
+          {
+            "name": "image",
+            "type": "IMAGE",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "control_after_generate": null,
+            "minimum": null,
+            "maximum": null,
+            "enum_values": [],
+            "force_input": false
+          }
+        ],
+        "outputs": [
+          "IMAGE"
+        ],
+        "output_names": [],
+        "category": ""
+      },
+      "SaveImage": {
+        "class_name": "SaveImage",
+        "inputs": [
+          {
+            "name": "images",
+            "type": "IMAGE",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "control_after_generate": null,
+            "minimum": null,
+            "maximum": null,
+            "enum_values": [],
+            "force_input": false
+          }
+        ],
+        "outputs": [],
+        "output_names": [],
+        "category": ""
+      }
+    }
+  },
+  "assertions": [
+    {
+      "name": "minimum_retained",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "name": "maximum_retained",
+      "actual": 50,
+      "expected": 50,
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "artifact_refs": [
+    "work/offline-architect.log",
+    "work/offline-validator/registry-snapshot.json"
+  ],
+  "limitations": [
+    "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."
+  ]
+}

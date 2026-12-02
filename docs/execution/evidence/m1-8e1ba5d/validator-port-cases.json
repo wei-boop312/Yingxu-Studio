@@ -1,0 +1,170 @@
+{
+  "case_id": "A01",
+  "task_id": "T01-01",
+  "commit_sha": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "started_at": "2026-12-02T16:13:08.726755+00:00",
+  "run_id": "46923257876",
+  "environment_id": "isolated-ci-synthetic-node-catalog",
+  "verification_level": "L2",
+  "fixture_manifest_hash": "93e1e167b0a29f17ed2de259a21c51744f109e57cd4935847a451f83f17dbb0d",
+  "expected": "Each named comparison must match its actual validator observation.",
+  "observed": {
+    "cases": [
+      {
+        "index": -1,
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_OUTPUT_INDEX"
+        ],
+        "expected_code": "INVALID_OUTPUT_INDEX"
+      },
+      {
+        "index": -99,
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_OUTPUT_INDEX"
+        ],
+        "expected_code": "INVALID_OUTPUT_INDEX"
+      },
+      {
+        "index": 99,
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_OUTPUT_INDEX"
+        ],
+        "expected_code": "INVALID_OUTPUT_INDEX"
+      },
+      {
+        "index": true,
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_LINK"
+        ],
+        "expected_code": "INVALID_LINK"
+      },
+      {
+        "index": 0.5,
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_LINK"
+        ],
+        "expected_code": "INVALID_LINK"
+      },
+      {
+        "index": "0",
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_LINK"
+        ],
+        "expected_code": "INVALID_LINK"
+      },
+      {
+        "index": null,
+        "valid": false,
+        "execution_ready": false,
+        "codes": [
+          "INVALID_LINK"
+        ],
+        "expected_code": "INVALID_LINK"
+      }
+    ],
+    "baseline_valid": true,
+    "broken_link_codes": [
+      "BROKEN_LINK"
+    ]
+  },
+  "assertions": [
+    {
+      "name": "legal_port_accepted",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "name": "broken_link_rejected_for_correct_reason",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "name": "invalid_port_specific_codes",
+      "actual": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "name": "all_invalid_indices_rejected",
+      "actual": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "ok": true
+    },
+    {
+      "name": "all_invalid_indices_not_ready",
+      "actual": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "artifact_refs": [
+    "work/offline-architect.log",
+    "work/offline-validator/validator-port-cases.json"
+  ],
+  "limitations": [
+    "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."
+  ]
+}

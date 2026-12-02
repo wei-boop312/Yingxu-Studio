@@ -1,0 +1,133 @@
+{
+  "case_id": "A03",
+  "task_id": "T01-02",
+  "commit_sha": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "started_at": "2026-12-02T16:13:08.729146+00:00",
+  "run_id": "46923257876",
+  "environment_id": "isolated-ci-synthetic-node-catalog",
+  "verification_level": "L2",
+  "fixture_manifest_hash": "93e1e167b0a29f17ed2de259a21c51744f109e57cd4935847a451f83f17dbb0d",
+  "expected": "Each named comparison must match its actual validator observation.",
+  "observed": {
+    "cases": [
+      {
+        "field": "steps",
+        "value_repr": "-5",
+        "expected_code": "INPUT_OUT_OF_RANGE",
+        "codes": [
+          "INPUT_OUT_OF_RANGE"
+        ]
+      },
+      {
+        "field": "steps",
+        "value_repr": "51",
+        "expected_code": "INPUT_OUT_OF_RANGE",
+        "codes": [
+          "INPUT_OUT_OF_RANGE"
+        ]
+      },
+      {
+        "field": "steps",
+        "value_repr": "True",
+        "expected_code": "INVALID_INPUT_TYPE",
+        "codes": [
+          "INVALID_INPUT_TYPE"
+        ]
+      },
+      {
+        "field": "steps",
+        "value_repr": "1.5",
+        "expected_code": "INVALID_INPUT_TYPE",
+        "codes": [
+          "INVALID_INPUT_TYPE"
+        ]
+      },
+      {
+        "field": "strength",
+        "value_repr": "nan",
+        "expected_code": "INVALID_INPUT_TYPE",
+        "codes": [
+          "INVALID_INPUT_TYPE"
+        ]
+      },
+      {
+        "field": "strength",
+        "value_repr": "inf",
+        "expected_code": "INVALID_INPUT_TYPE",
+        "codes": [
+          "INVALID_INPUT_TYPE"
+        ]
+      },
+      {
+        "field": "enabled",
+        "value_repr": "'true'",
+        "expected_code": "INVALID_INPUT_TYPE",
+        "codes": [
+          "INVALID_INPUT_TYPE"
+        ]
+      },
+      {
+        "field": "label",
+        "value_repr": "3",
+        "expected_code": "INVALID_INPUT_TYPE",
+        "codes": [
+          "INVALID_INPUT_TYPE"
+        ]
+      },
+      {
+        "field": "mode",
+        "value_repr": "True",
+        "expected_code": "INVALID_WIDGET_CHOICE",
+        "codes": [
+          "INVALID_WIDGET_CHOICE"
+        ]
+      },
+      {
+        "field": "mode",
+        "value_repr": "'1'",
+        "expected_code": "INVALID_WIDGET_CHOICE",
+        "codes": [
+          "INVALID_WIDGET_CHOICE"
+        ]
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "name": "specific_rejection_codes",
+      "actual": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "artifact_refs": [
+    "work/offline-architect.log",
+    "work/offline-validator/node-contract-cases.json"
+  ],
+  "limitations": [
+    "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."
+  ]
+}

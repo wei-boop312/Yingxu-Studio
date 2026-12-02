@@ -1,0 +1,60 @@
+{
+  "case_id": "A01",
+  "task_id": "T01-01",
+  "commit_sha": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "started_at": "2026-12-02T16:13:08.728160+00:00",
+  "run_id": "46923257876",
+  "environment_id": "isolated-ci-synthetic-node-catalog",
+  "verification_level": "L2",
+  "fixture_manifest_hash": "93e1e167b0a29f17ed2de259a21c51744f109e57cd4935847a451f83f17dbb0d",
+  "expected": "Each named comparison must match its actual validator observation.",
+  "observed": {
+    "service_report": {
+      "valid": false,
+      "execution_ready": false,
+      "draft_created": false,
+      "errors": [
+        {
+          "code": "INVALID_OUTPUT_INDEX",
+          "message": "FixtureImage 输出端口 -99 越界",
+          "stage": null,
+          "capability": null,
+          "node_id": "2"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "MISSING_MANUAL_REVIEW_NOTICE",
+          "message": "workflow 未标记最终结果需人工检查",
+          "stage": null,
+          "capability": null,
+          "node_id": null
+        }
+      ],
+      "missing_nodes": [],
+      "missing_models": []
+    }
+  },
+  "assertions": [
+    {
+      "name": "public_service_rejects_negative_port",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "name": "public_service_blocks_execution",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "artifact_refs": [
+    "work/offline-architect.log",
+    "work/offline-validator/public-entry-regression.json"
+  ],
+  "limitations": [
+    "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."
+  ]
+}

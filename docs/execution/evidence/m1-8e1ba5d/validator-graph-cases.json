@@ -1,0 +1,75 @@
+{
+  "case_id": "A02",
+  "task_id": "T01-01",
+  "commit_sha": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "started_at": "2026-12-02T16:13:08.725478+00:00",
+  "run_id": "46923257876",
+  "environment_id": "isolated-ci-synthetic-node-catalog",
+  "verification_level": "L2",
+  "fixture_manifest_hash": "93e1e167b0a29f17ed2de259a21c51744f109e57cd4935847a451f83f17dbb0d",
+  "expected": "Each named comparison must match its actual validator observation.",
+  "observed": {
+    "cycles": [
+      {
+        "edges": {
+          "2": "2"
+        },
+        "valid": false,
+        "codes": [
+          "CYCLIC_DEPENDENCY"
+        ]
+      },
+      {
+        "edges": {
+          "2": "4",
+          "4": "2"
+        },
+        "valid": false,
+        "codes": [
+          "CYCLIC_DEPENDENCY"
+        ]
+      }
+    ],
+    "shared_upstream_valid": true
+  },
+  "assertions": [
+    {
+      "name": "cycle_error_codes",
+      "actual": [
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "name": "cycles_rejected",
+      "actual": [
+        false,
+        false
+      ],
+      "expected": [
+        false,
+        false
+      ],
+      "ok": true
+    },
+    {
+      "name": "shared_upstream_accepted",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "artifact_refs": [
+    "work/offline-architect.log",
+    "work/offline-validator/validator-graph-cases.json"
+  ],
+  "limitations": [
+    "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."
+  ]
+}

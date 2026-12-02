@@ -1,0 +1,51 @@
+{
+  "case_id": "A03",
+  "task_id": "T01-02",
+  "commit_sha": "b7c9cf4c88be77e559fe640a7fedd857c2d95b86",
+  "started_at": "2026-12-02T16:13:08.726211+00:00",
+  "run_id": "46923257876",
+  "environment_id": "isolated-ci-synthetic-node-catalog",
+  "verification_level": "L2",
+  "fixture_manifest_hash": "93e1e167b0a29f17ed2de259a21c51744f109e57cd4935847a451f83f17dbb0d",
+  "expected": "Each named comparison must match its actual validator observation.",
+  "observed": {
+    "broken_link_codes": [
+      "BROKEN_LINK"
+    ],
+    "unknown_field_codes": [
+      "BROKEN_LINK",
+      "UNKNOWN_INPUT"
+    ],
+    "missing_required_codes": [
+      "MISSING_REQUIRED_INPUT"
+    ]
+  },
+  "assertions": [
+    {
+      "name": "broken_link_reason",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "name": "unknown_field_reason",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "name": "missing_required_reason",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "result": "PASS",
+  "artifact_refs": [
+    "work/offline-architect.log",
+    "work/offline-validator/node-required-and-unknown-cases.json"
+  ],
+  "limitations": [
+    "Synthetic node definitions; no live ComfyUI, GPU or product-quality acceptance. Named cases only, not whole-task acceptance."
+  ]
+}
