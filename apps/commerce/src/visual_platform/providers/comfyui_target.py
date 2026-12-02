@@ -394,9 +394,9 @@ def classify_diagnosis(
     server_version = None
     info_sha = None
     node_count = 0
-    capabilities = {name: None for name in profile.required_capabilities}
-    missing_nodes = []
-    missing_models = []
+    capabilities: dict[str, str | None] = {name: None for name in profile.required_capabilities}
+    missing_nodes: list[str] = []
+    missing_models: list[str] = []
     version_ok = False
     version_basis = "not_evaluated"
     # A connection-only transport test needs reachability, an accepted version

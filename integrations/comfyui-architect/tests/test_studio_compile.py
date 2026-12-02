@@ -234,7 +234,7 @@ class ConnectionTestScope(unittest.TestCase):
 class InferenceCompile(unittest.TestCase):
     def _compile(self):
         intent = uuid4()
-        sha = hashlib.sha256(b"source-image").hexdigest()
+        sha = hashlib.sha256(b"source").hexdigest()
         name = input_name(intent, sha)
         info = object_info(name)
         plan = frozen_plan()
@@ -277,7 +277,7 @@ class InferenceCompile(unittest.TestCase):
 
     def test_missing_model_or_node_is_refused_not_fabricated(self):
         intent = uuid4()
-        sha = hashlib.sha256(b"z").hexdigest()
+        sha = hashlib.sha256(b"source").hexdigest()
         name = input_name(intent, sha)
         plan = frozen_plan()
         b = binding(plan, sha)
@@ -311,7 +311,7 @@ class InferenceCompile(unittest.TestCase):
 
     def test_dispatch_rejects_unknown_kind(self):
         intent = uuid4()
-        sha = hashlib.sha256(b"d").hexdigest()
+        sha = hashlib.sha256(b"source").hexdigest()
         name = input_name(intent, sha)
         plan = frozen_plan()
         with self.assertRaisesRegex(ValueError, "unsupported_execution_kind"):

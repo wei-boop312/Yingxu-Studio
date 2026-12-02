@@ -98,7 +98,12 @@ def main():
                     step["checked_files"] = int(match.group(1))
             report["steps"].append(step)
             if result.returncode:
-                raise ValueError(name + " failed; inspect public static check log")
+                # Static compiler diagnostics contain source locations, not
+                # runtime configuration. Expose bounded failures in the job
+                # log and collect both platform results in this same run.
+                print(name + " failed:\n" + output[:16000], flush=True)
+        if any(step["exit_code"] for step in report["steps"]):
+            raise ValueError("static checks failed; inspect current public logs")
         report["result"] = "PASS"
     finally:
         (destination / "static-checks.json").write_text(

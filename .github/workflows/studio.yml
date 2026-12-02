@@ -46,7 +46,11 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: studio-offline-${{ github.sha }}
-          path: work/offline*
+          path: |
+            work/offline*
+            apps/commerce/work/ci-public/static-checks.json
+            apps/commerce/work/ci-public/mypy-*.log
+            apps/commerce/work/ci-public/ruff-*.log
           if-no-files-found: error
           retention-days: 7
   native:
