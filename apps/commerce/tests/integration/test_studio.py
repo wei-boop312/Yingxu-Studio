@@ -509,7 +509,7 @@ class StudioTests(AssetFixture):
             ),
         )
         self.assertEqual(stale_write.status_code, 409, stale_write.text)
-        self.assertEqual(stale_write.json()["detail"], "revision_conflict")
+        self.assertEqual(stale_write.json()["error"]["code"], "revision_conflict")
         retained = next(f for f in self.project_view()["facts"] if f["fact_key"] == "appearance")
         self.assertEqual(retained["id"], result.json()["id"])
         self.assertEqual(retained["revision"], result.json()["revision"])
@@ -520,7 +520,7 @@ class StudioTests(AssetFixture):
             "旧修订号写入被拒绝，已保存事实不被覆盖。",
             {
                 "stale_write_status": stale_write.status_code,
-                "detail": stale_write.json()["detail"],
+                "detail": stale_write.json()["error"]["code"],
                 "retained_fact_id": retained["id"],
                 "saved_fact_id": result.json()["id"],
                 "retained_revision": retained["revision"],
@@ -533,7 +533,7 @@ class StudioTests(AssetFixture):
                 },
                 {
                     "name": "correct_conflict_reason",
-                    "actual": stale_write.json()["detail"],
+                    "actual": stale_write.json()["error"]["code"],
                     "expected": "revision_conflict",
                 },
                 {
