@@ -58,7 +58,9 @@ class ConfigurationBackupTests(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(
-            ["git", "-C", str(self.source), *args], capture_output=True, check=True,
+            ["git", "-C", str(self.source), *args],
+            capture_output=True,
+            check=True,
             env=dict(os.environ),
         ).stdout
 
@@ -272,7 +274,9 @@ class NestedApplicationConfigurationTests(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(
-            ["git", "-C", str(self.repository), *args], capture_output=True, check=True,
+            ["git", "-C", str(self.repository), *args],
+            capture_output=True,
+            check=True,
             env=dict(os.environ),
         ).stdout
 
@@ -453,7 +457,9 @@ class NestedApplicationConfigurationTests(unittest.TestCase):
 
         def run(*args):
             return subprocess.run(
-                ["git", "-C", str(standalone), *args], capture_output=True, check=True,
+                ["git", "-C", str(standalone), *args],
+                capture_output=True,
+                check=True,
                 env=dict(os.environ),
             ).stdout
 

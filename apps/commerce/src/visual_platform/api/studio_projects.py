@@ -355,7 +355,7 @@ async def freeze_plan(
             "route": body.route,
             "marketplace": project["marketplace"],
             "language": project["language"],
-            "image_use": project["image_use"],
+            "image_use": body.image_use or project["image_use"],
             "output_spec": project["output_spec"],
             "output_spec_revision": project["output_spec_revision"],
             "platform_rule_status": "unverified_manual_review_required",

@@ -320,9 +320,9 @@ async def prepare_delivery(
         # inventing a detached version number and keeps the manifest faithful
         # to the real database/response fields.
         plan_versions = {
-            row["id"]: (row["revision"], row["sha256"])
+            row["id"]: (row["revision"], row["sha256"], studio.document(row["snapshot"]))
             for row in await conn.fetch(
-                "SELECT id,revision,sha256 FROM app.studio_plans WHERE id=ANY($1::uuid[])",
+                "SELECT id,revision,sha256,snapshot FROM app.studio_plans WHERE id=ANY($1::uuid[])",
                 list({o["plan_id"] for o in selected}),
             )
         }
@@ -330,7 +330,7 @@ async def prepare_delivery(
         private = []
         for output in selected:
             slot = by_slot[output["slot_id"]]
-            plan_revision, plan_sha256 = plan_versions[output["plan_id"]]
+            plan_revision, plan_sha256, plan_snapshot = plan_versions[output["plan_id"]]
             records.append(
                 {
                     "output_id": str(output["id"]),
@@ -343,6 +343,7 @@ async def prepare_delivery(
                     "plan_id": str(output["plan_id"]),
                     "plan_revision": plan_revision,
                     "plan_sha256": plan_sha256,
+                    "image_use": plan_snapshot.get("image_use", project["image_use"]),
                     "width": output["width"],
                     "height": output["height"],
                     "mime": output["mime"],

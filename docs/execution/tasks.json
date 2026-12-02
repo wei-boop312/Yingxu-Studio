@@ -827,7 +827,7 @@
       "id": "T04-01",
       "phase": "M4",
       "title": "建立目标 ComfyUI 连接配置与诊断",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T03-05"
       ],
@@ -859,13 +859,14 @@
         "note": "已实施任务仍待当前提交完整验收；工作区定向验证见证据索引。"
       },
       "evidence_paths": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "implementation_note": "Implementation present; actual target/quality acceptance remains scoped to its evidence and deferred user manual image tests. No whole-task PASS inferred."
     },
     {
       "id": "T04-02",
       "phase": "M4",
       "title": "把逐图计划编译为受约束工作流",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T04-01"
       ],
@@ -899,13 +900,14 @@
       ],
       "actual_result": null,
       "evidence_paths": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "implementation_note": "Implementation present; actual target/quality acceptance remains scoped to its evidence and deferred user manual image tests. No whole-task PASS inferred."
     },
     {
       "id": "T04-03",
       "phase": "M4",
       "title": "固定输入字节和执行环境快照",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T04-02"
       ],
@@ -933,13 +935,14 @@
       ],
       "actual_result": null,
       "evidence_paths": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "implementation_note": "Implementation present; actual target/quality acceptance remains scoped to its evidence and deferred user manual image tests. No whole-task PASS inferred."
     },
     {
       "id": "T04-04",
       "phase": "M4",
       "title": "提交执行并回收真实输出",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T04-03",
         "T01-04"
@@ -972,13 +975,14 @@
       ],
       "actual_result": null,
       "evidence_paths": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "implementation_note": "Implementation present; actual target/quality acceptance remains scoped to its evidence and deferred user manual image tests. No whole-task PASS inferred."
     },
     {
       "id": "T04-05",
       "phase": "M4",
       "title": "实现恢复对账与局部取消",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T04-04"
       ],
@@ -1007,13 +1011,14 @@
       ],
       "actual_result": null,
       "evidence_paths": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "implementation_note": "Implementation present; actual target/quality acceptance remains scoped to its evidence and deferred user manual image tests. No whole-task PASS inferred."
     },
     {
       "id": "T04-06",
       "phase": "M4",
       "title": "完成目标环境和真实浏览器验收",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T04-05"
       ],
@@ -1127,7 +1132,7 @@
       "id": "T05-03",
       "phase": "M5",
       "title": "建立最小案例回流",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T05-02"
       ],
@@ -1152,7 +1157,8 @@
       ],
       "actual_result": null,
       "evidence_paths": [],
-      "verified_commit": null
+      "verified_commit": null,
+      "implementation_note": "Implementation present; actual target/quality acceptance remains scoped to its evidence and deferred user manual image tests. No whole-task PASS inferred."
     },
     {
       "id": "T05-04",
@@ -1193,7 +1199,7 @@
       "id": "T05-05",
       "phase": "M5",
       "title": "逐项销项并确认项目完成",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T05-04"
       ],
@@ -1701,5 +1707,13 @@
   ],
   "update_policy": "每个实际开发阶段同步更新根级 docs/STATUS.md 和任务结果；保留基线和历史证据。",
   "authorization_scope": "本文件为待执行计划，不授予付费调用、生产迁移、部署或自动发布权限；以执行时用户授权和适用工程约定为准。",
-  "updated_at": "2026-11-19"
+  "updated_at": "2026-12-03",
+  "current_workstream": "code_handoff_user_runs_future_image_tests",
+  "image_test_handoff": {
+    "instruction": "可以先完成代码部分，图片实测可以后续我自己进行",
+    "agent_creates_new_generation": false,
+    "user_manual_testing_pending": true,
+    "overall_project_accepted": false,
+    "guide": "docs/USER_IMAGE_TEST_HANDOFF.md"
+  }
 }

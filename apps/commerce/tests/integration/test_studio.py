@@ -318,6 +318,36 @@ class StudioTests(AssetFixture):
             "/projects/" + project["id"] + "/slots/" + project["slots"][slot]["id"] + "/plans", body
         )
 
+    def test_per_image_use_is_frozen_and_exported_from_the_actual_output_plan(self):
+        main = self.plan(image_use="MAIN").json()
+        self.assertEqual(main["snapshot"]["image_use"], "MAIN")
+        output_main = self.import_output(plan=main)["id"]
+        self.approve(output_main)
+        gallery = self.plan(slot=1).json()
+        self.assertEqual(gallery["snapshot"]["image_use"], "GALLERY")
+        output_gallery = self.import_output(slot_index=1, plan=gallery)["id"]
+        self.approve(output_gallery)
+        delivery = self.deliver([output_main, output_gallery])
+        self.assertEqual(delivery.status_code, 201, delivery.text)
+        manifest = delivery.json()["manifest"]
+        self.assertEqual(manifest["image_use"], "GALLERY")
+        self.assertEqual(
+            {f["output_id"]: f["image_use"] for f in manifest["files"]},
+            {output_main: "MAIN", output_gallery: "GALLERY"},
+        )
+        changed = self.plan(image_use="DETAIL").json()
+        self.assertEqual(changed["snapshot"]["image_use"], "DETAIL")
+        self.assertNotEqual(main["sha256"], changed["sha256"])
+        self.assertEqual(self.deliver([output_main]).status_code, 409)
+        # Draft export of an old output retains ITS immutable plan's use.
+        # Looking up the current slot plan here would falsely label it DETAIL.
+        draft = self.deliver([output_main], mode="draft")
+        self.assertEqual(draft.status_code, 201, draft.text)
+        self.assertEqual(draft.json()["manifest"]["files"][0]["image_use"], "MAIN")
+        current = self.project_view()
+        formal = next(d for d in current["deliveries"] if d["id"] == delivery.json()["id"])
+        self.assertEqual(formal["manifest"], manifest)
+
     def test_eight_ready_two_missing_and_custom_market(self):
         self.assertEqual(
             [s["readiness"]["status"] for s in self.project["slots"]],
@@ -1063,6 +1093,7 @@ class StudioTests(AssetFixture):
         "plan_id",
         "plan_revision",
         "plan_sha256",
+        "image_use",
         "width",
         "height",
         "mime",
@@ -1102,6 +1133,7 @@ class StudioTests(AssetFixture):
             "plan_id": str(planned["id"]),
             "plan_revision": planned["revision"],
             "plan_sha256": planned["sha256"],
+            "image_use": planned["snapshot"]["image_use"],
             "width": output["width"],
             "height": output["height"],
             "mime": output["mime"],

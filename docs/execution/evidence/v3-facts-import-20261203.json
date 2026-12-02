@@ -25,8 +25,8 @@
     "性能规格实测（可用存储/内存制式/实际速度/持续频率）",
     "电气参数（接口额定、线材另一端与长度、小圆孔用途）",
     "机顶盒底面、剩余无接口侧独立完整视图、遥控器背面、正交六面映射",
-    "appearance_profile_id、用户正式商家 SKU/ASIN/商品型号（内部操作编号 YS-V3-A 已填 SkuCreate.code，但非此类正式编码）",
-    "所有运行时数据库 UUID（导入前未知）"
+    "appearance_profile_id、用户正式商家 SKU/ASIN/商品型号（内部操作编号 YS-V3-A 已填 SkuCreate.code，但非此类正式编码）"
   ],
-  "gates_signed": []
+  "gates_signed": [],
+  "runtime_uuid_binding": "Actual UUIDs bound during import; original fixture placeholders are no longer unknown runtime identities"
 }

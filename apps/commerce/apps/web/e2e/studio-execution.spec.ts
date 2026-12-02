@@ -18,11 +18,11 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
   facts:[{id:fact,fact_key:'appearance',revision:1,label:'合成外观',value:'Synthetic block',status:'confirmed',conditions:'',reference_ids:[reference]}],
   references:[ref],slots:[{id:slot,display_number:1,title:'合成商品正面',purpose:'product',required_fact_keys:['appearance'],
    plan_id:plan,plan_stale:false,current_output_id:null,readiness:{status:'ready',reasons:[]},
-   plan:{goal:'Synthetic',copy:'Synthetic',allowed_faces:['FRONT'],route:'comfyui',facts:[{id:fact}],references:[ref]}}],
+   plan:{image_use:'GALLERY',goal:'Synthetic',copy:'Synthetic',allowed_faces:['FRONT'],route:'comfyui',facts:[{id:fact}],references:[ref]}}],
   archived_slots:[],outputs:[],deliveries:[]};
  const records:Array<Record<string,unknown>>=[];
  const notes:Array<Record<string,unknown>>=[];
- let posts=0,notePosts=0;
+ let posts=0,notePosts=0,planPosts=0;
  let configurationUnavailable=false;
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  const commerce=fileURLToPath(new URL('../../../',import.meta.url));
@@ -37,6 +37,11 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
   if(pathname==='/studio/skus')return json({items:[{id:sku,product_id:product,code:'MOCK',name:'Synthetic'}]});
   if(pathname==='/studio/projects')return json({items:[{...project,sku_code:'MOCK'}]});
   if(pathname==='/studio/projects/'+projectId)return json(project);
+  if(pathname==='/studio/projects/'+projectId+'/slots/'+slot+'/plans'&&request.method()==='POST'){
+   const body=request.postDataJSON();expect(body.image_use).toBe('MAIN');expect(body.route).toBe('comfyui');
+   planPosts++;project.slots[0].plan.image_use=body.image_use;project.revision++;
+   return json({id:plan,revision:2},201);
+  }
   if(pathname==='/studio/connections/local')return configurationUnavailable?json({error:{code:'request_failed'}},503):json({configured:true,profile_id:'mock-only',profile_sha256:sha,execution_enabled:true});
   if(pathname==='/studio/connections/local/diagnose')return json({configured:true,verdict:{state:'ready',inference_ready:true,generation_template_verified:true}});
   if(pathname==='/studio/projects/'+projectId+'/executions')return json({items:records,next_cursor:null});
@@ -62,6 +67,18 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
   return json({items:[],next_cursor:null});
  });
  await page.goto('/#suites');
+ await page.getByRole('tab',{name:'2 套图策划',exact:true}).click();
+ await page.getByRole('button',{name:'策划图1',exact:true}).click();
+ const useCombo=page.getByRole('combobox',{name:'本图用途',exact:true});
+ await useCombo.click();
+ await page.getByRole('option',{name:'主图',exact:true}).click();
+ const routeCombo=page.getByRole('combobox',{name:'制作方式',exact:true});
+ await routeCombo.click();
+ await expect(page.getByRole('option',{name:'ComfyUI（冻结后另行确认执行）',exact:true})).toBeVisible();
+ await routeCombo.press('Escape');await routeCombo.blur();
+ await page.getByRole('button',{name:'冻结本图计划',exact:true}).click();
+ await expect.poll(()=>planPosts).toBe(1);
+ expect(posts).toBe(0); // Freezing a ComfyUI plan must never submit generation.
  await page.getByRole('tab',{name:'3 制作与审核'}).click();
  await page.getByRole('button',{name:'检查连接与资源'}).click();
  // Loading icons can change the accessible name; retain the same slot action
@@ -103,6 +120,7 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  writeFileSync(path.join(evidence,'studio-execution-ui-mock.json'),JSON.stringify({
   started_at:startedAt,commit_sha:process.env.GITHUB_SHA||null,scope:'production-browser-with-mocked-business-APIs',
   real_host_execution:false,real_product_quality:false,posts_after_reload:posts,operator_notes:notePosts,
+  explicit_plan_use:'MAIN',plan_posts:planPosts,generation_posts_during_plan_freeze:0,
   observed_unknown_status:unknownStatus,status_after_config_outage:records[0].status,page_errors:errors,
  },null,2)+'\n');
 });

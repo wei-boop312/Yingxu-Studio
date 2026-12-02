@@ -1,0 +1,592 @@
+{
+  "status": "DRAFT_NOT_FROZEN_NOT_EXECUTED",
+  "scope": "Single V3; Amazon US; English; actual imported source package with manual TOP appearance, not AI-understanding acceptance",
+  "output": {
+    "width": 1600,
+    "height": 1600,
+    "format": "jpeg",
+    "max_bytes": 2999999,
+    "color_space": "sRGB"
+  },
+  "output_basis": "Internal configurable project spec; not final Amazon category approval",
+  "styles": [
+    {
+      "id": "S1",
+      "name": "Clean technical",
+      "gallery_direction": "Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "id": "S2",
+      "name": "Graphite violet",
+      "gallery_direction": "Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "id": "S3",
+      "name": "Warm home",
+      "gallery_direction": "Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "id": "S4",
+      "name": "Cool clarity",
+      "gallery_direction": "Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "id": "S5",
+      "name": "Minimal specification",
+      "gallery_direction": "Minimal neutral specification layout with sparse graphics and checked English typography."
+    }
+  ],
+  "slots": [
+    {
+      "number": 1,
+      "title": "Main product image",
+      "image_use": "MAIN",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance"
+      ],
+      "reference_logical_ids": [
+        "IMG-05"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "",
+      "goal": "Create a faithful top-view V3 product photograph on pure white. Show one complete unit once, large in frame, with no promotional overlay, frame, backing board, extra parts or packaging. Preserve the rounded silhouette and the original printed brand and artwork exactly."
+    },
+    {
+      "number": 2,
+      "title": "Product overview",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance",
+        "memory_spec",
+        "chipset_spec"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "MEM-01",
+        "CHP-01"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "V3 Android TV Box | 2GB RAM + 16GB Storage",
+      "goal": "Build a clear product overview using only the evidenced top view. Explain 2GB RAM and 16GB storage using restrained English annotations; preserve the source product and do not invent visible interfaces."
+    },
+    {
+      "number": 3,
+      "title": "Memory and storage",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance",
+        "memory_spec"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "MEM-01"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "2GB RAM | 16GB Storage",
+      "goal": "Show the original top-view product with clear 2GB RAM and 16GB Storage callouts. These are supplied marketing specifications, not independently measured usable capacity or speed. Avoid expansion, RAM type or performance claims."
+    },
+    {
+      "number": 4,
+      "title": "Processor specification",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance",
+        "chipset_spec"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "CHP-01"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "GK6320 | Quad-core Cortex-A55 | Up to 2.0GHz",
+      "goal": "Present the verified printed processor specifications beside the unchanged top-view enclosure: GK6320, quad-core 64-bit Cortex-A55, up to 2.0GHz. Do not expose or invent the internal board or claim benchmark results."
+    },
+    {
+      "number": 5,
+      "title": "Playback specification",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance",
+        "playback_spec"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "PBK-01"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "H.265 | 4K | 60fps",
+      "goal": "Present the supplied H.265, 4K and 60fps playback specification without claiming every streaming service, app, subscription or content source supports it. Retain the evidenced top view and avoid third-party app logos or certification badges."
+    },
+    {
+      "number": 6,
+      "title": "Home viewing context",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance"
+      ],
+      "reference_logical_ids": [
+        "IMG-05"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "Made for your home viewing setup",
+      "goal": "Place a faithful top-view V3 on a plausible home media surface. A generic unbranded screen may provide context; it is not included equipment. Do not invent cables, ports, remote controls, certification, app availability or unverified connection behavior."
+    },
+    {
+      "number": 7,
+      "title": "Dual-band WiFi",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance",
+        "wifi_bands_spec"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "WIF-01"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "Dual-band WiFi | 2.4GHz / 5.8GHz",
+      "goal": "Present the printed WiFi frequency bands exactly as supplied: 2.4GHz and 5.8GHz. Do not silently change 5.8 to 5.0 or add protocol generation, throughput, range or latency claims. Preserve only the evidenced top view."
+    },
+    {
+      "number": 8,
+      "title": "Android and casting claims",
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "fact_keys": [
+        "appearance",
+        "android_marketing_claim",
+        "casting_marketing_claim"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "AND-01",
+        "AND-02",
+        "CAS-01"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "Android System | Multi-device Casting",
+      "goal": "Present the supplied Android system and phone/tablet/laptop casting marketing claims with restrained generic diagrams. Do not state Android 13, named casting protocols, simultaneous casting, measured latency, Google certification or streaming-service certification."
+    },
+    {
+      "number": 9,
+      "title": "Dimensions",
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "fact_keys": [
+        "appearance",
+        "dimensions"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "DIM-01",
+        "DIM-02"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "78 × 78 × 17 mm",
+      "goal": "Create an accurate dimension diagram from the source and the confirmed 78 by 78 by 17 mm specification. Use deterministic, manually checked typography and measurement arrows. Do not generatively invent a side or bottom view; the 17 mm height may be stated as specification text without depicting an unconfirmed face."
+    },
+    {
+      "number": 10,
+      "title": "Shown package contents",
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "fact_keys": [
+        "appearance",
+        "package_list"
+      ],
+      "reference_logical_ids": [
+        "IMG-05",
+        "PKG-01",
+        "PKG-02"
+      ],
+      "allowed_faces": [
+        "TOP"
+      ],
+      "copy": "Shown package contents",
+      "goal": "Use the actual authorized package-content visuals. The bounded positive list is V3 box, remote, HDMI-plug cable, USB-C-plug cable, Model V3 User Manual and Android TV Box packaging. Do not assert a complete exclusive BOM, add a power adapter, infer cable other ends or invent remote rear details. Manually verify all visible items and text."
+    }
+  ],
+  "prompt_matrix": [
+    {
+      "style_id": "S1",
+      "slot_number": 1,
+      "image_use": "MAIN",
+      "route": "comfyui",
+      "instruction": "Create a faithful top-view V3 product photograph on pure white. Show one complete unit once, large in frame, with no promotional overlay, frame, backing board, extra parts or packaging. Preserve the rounded silhouette and the original printed brand and artwork exactly. MAIN uses pure white and no promotional overlay regardless of gallery style."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 2,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Build a clear product overview using only the evidenced top view. Explain 2GB RAM and 16GB storage using restrained English annotations; preserve the source product and do not invent visible interfaces. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 3,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Show the original top-view product with clear 2GB RAM and 16GB Storage callouts. These are supplied marketing specifications, not independently measured usable capacity or speed. Avoid expansion, RAM type or performance claims. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 4,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the verified printed processor specifications beside the unchanged top-view enclosure: GK6320, quad-core 64-bit Cortex-A55, up to 2.0GHz. Do not expose or invent the internal board or claim benchmark results. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 5,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied H.265, 4K and 60fps playback specification without claiming every streaming service, app, subscription or content source supports it. Retain the evidenced top view and avoid third-party app logos or certification badges. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 6,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Place a faithful top-view V3 on a plausible home media surface. A generic unbranded screen may provide context; it is not included equipment. Do not invent cables, ports, remote controls, certification, app availability or unverified connection behavior. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 7,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the printed WiFi frequency bands exactly as supplied: 2.4GHz and 5.8GHz. Do not silently change 5.8 to 5.0 or add protocol generation, throughput, range or latency claims. Preserve only the evidenced top view. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 8,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied Android system and phone/tablet/laptop casting marketing claims with restrained generic diagrams. Do not state Android 13, named casting protocols, simultaneous casting, measured latency, Google certification or streaming-service certification. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 9,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Create an accurate dimension diagram from the source and the confirmed 78 by 78 by 17 mm specification. Use deterministic, manually checked typography and measurement arrows. Do not generatively invent a side or bottom view; the 17 mm height may be stated as specification text without depicting an unconfirmed face. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S1",
+      "slot_number": 10,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Use the actual authorized package-content visuals. The bounded positive list is V3 box, remote, HDMI-plug cable, USB-C-plug cable, Model V3 User Manual and Android TV Box packaging. Do not assert a complete exclusive BOM, add a power adapter, infer cable other ends or invent remote rear details. Manually verify all visible items and text. Gallery art direction: Clean light surfaces, restrained gray accents, readable spacing."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 1,
+      "image_use": "MAIN",
+      "route": "comfyui",
+      "instruction": "Create a faithful top-view V3 product photograph on pure white. Show one complete unit once, large in frame, with no promotional overlay, frame, backing board, extra parts or packaging. Preserve the rounded silhouette and the original printed brand and artwork exactly. MAIN uses pure white and no promotional overlay regardless of gallery style."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 2,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Build a clear product overview using only the evidenced top view. Explain 2GB RAM and 16GB storage using restrained English annotations; preserve the source product and do not invent visible interfaces. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 3,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Show the original top-view product with clear 2GB RAM and 16GB Storage callouts. These are supplied marketing specifications, not independently measured usable capacity or speed. Avoid expansion, RAM type or performance claims. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 4,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the verified printed processor specifications beside the unchanged top-view enclosure: GK6320, quad-core 64-bit Cortex-A55, up to 2.0GHz. Do not expose or invent the internal board or claim benchmark results. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 5,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied H.265, 4K and 60fps playback specification without claiming every streaming service, app, subscription or content source supports it. Retain the evidenced top view and avoid third-party app logos or certification badges. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 6,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Place a faithful top-view V3 on a plausible home media surface. A generic unbranded screen may provide context; it is not included equipment. Do not invent cables, ports, remote controls, certification, app availability or unverified connection behavior. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 7,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the printed WiFi frequency bands exactly as supplied: 2.4GHz and 5.8GHz. Do not silently change 5.8 to 5.0 or add protocol generation, throughput, range or latency claims. Preserve only the evidenced top view. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 8,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied Android system and phone/tablet/laptop casting marketing claims with restrained generic diagrams. Do not state Android 13, named casting protocols, simultaneous casting, measured latency, Google certification or streaming-service certification. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 9,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Create an accurate dimension diagram from the source and the confirmed 78 by 78 by 17 mm specification. Use deterministic, manually checked typography and measurement arrows. Do not generatively invent a side or bottom view; the 17 mm height may be stated as specification text without depicting an unconfirmed face. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S2",
+      "slot_number": 10,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Use the actual authorized package-content visuals. The bounded positive list is V3 box, remote, HDMI-plug cable, USB-C-plug cable, Model V3 User Manual and Android TV Box packaging. Do not assert a complete exclusive BOM, add a power adapter, infer cable other ends or invent remote rear details. Manually verify all visible items and text. Gallery art direction: Graphite background and restrained violet accents; maintain product contrast."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 1,
+      "image_use": "MAIN",
+      "route": "comfyui",
+      "instruction": "Create a faithful top-view V3 product photograph on pure white. Show one complete unit once, large in frame, with no promotional overlay, frame, backing board, extra parts or packaging. Preserve the rounded silhouette and the original printed brand and artwork exactly. MAIN uses pure white and no promotional overlay regardless of gallery style."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 2,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Build a clear product overview using only the evidenced top view. Explain 2GB RAM and 16GB storage using restrained English annotations; preserve the source product and do not invent visible interfaces. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 3,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Show the original top-view product with clear 2GB RAM and 16GB Storage callouts. These are supplied marketing specifications, not independently measured usable capacity or speed. Avoid expansion, RAM type or performance claims. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 4,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the verified printed processor specifications beside the unchanged top-view enclosure: GK6320, quad-core 64-bit Cortex-A55, up to 2.0GHz. Do not expose or invent the internal board or claim benchmark results. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 5,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied H.265, 4K and 60fps playback specification without claiming every streaming service, app, subscription or content source supports it. Retain the evidenced top view and avoid third-party app logos or certification badges. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 6,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Place a faithful top-view V3 on a plausible home media surface. A generic unbranded screen may provide context; it is not included equipment. Do not invent cables, ports, remote controls, certification, app availability or unverified connection behavior. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 7,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the printed WiFi frequency bands exactly as supplied: 2.4GHz and 5.8GHz. Do not silently change 5.8 to 5.0 or add protocol generation, throughput, range or latency claims. Preserve only the evidenced top view. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 8,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied Android system and phone/tablet/laptop casting marketing claims with restrained generic diagrams. Do not state Android 13, named casting protocols, simultaneous casting, measured latency, Google certification or streaming-service certification. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 9,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Create an accurate dimension diagram from the source and the confirmed 78 by 78 by 17 mm specification. Use deterministic, manually checked typography and measurement arrows. Do not generatively invent a side or bottom view; the 17 mm height may be stated as specification text without depicting an unconfirmed face. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S3",
+      "slot_number": 10,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Use the actual authorized package-content visuals. The bounded positive list is V3 box, remote, HDMI-plug cable, USB-C-plug cable, Model V3 User Manual and Android TV Box packaging. Do not assert a complete exclusive BOM, add a power adapter, infer cable other ends or invent remote rear details. Manually verify all visible items and text. Gallery art direction: Warm neutral home context and restrained editorial spacing; no invented included props."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 1,
+      "image_use": "MAIN",
+      "route": "comfyui",
+      "instruction": "Create a faithful top-view V3 product photograph on pure white. Show one complete unit once, large in frame, with no promotional overlay, frame, backing board, extra parts or packaging. Preserve the rounded silhouette and the original printed brand and artwork exactly. MAIN uses pure white and no promotional overlay regardless of gallery style."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 2,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Build a clear product overview using only the evidenced top view. Explain 2GB RAM and 16GB storage using restrained English annotations; preserve the source product and do not invent visible interfaces. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 3,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Show the original top-view product with clear 2GB RAM and 16GB Storage callouts. These are supplied marketing specifications, not independently measured usable capacity or speed. Avoid expansion, RAM type or performance claims. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 4,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the verified printed processor specifications beside the unchanged top-view enclosure: GK6320, quad-core 64-bit Cortex-A55, up to 2.0GHz. Do not expose or invent the internal board or claim benchmark results. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 5,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied H.265, 4K and 60fps playback specification without claiming every streaming service, app, subscription or content source supports it. Retain the evidenced top view and avoid third-party app logos or certification badges. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 6,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Place a faithful top-view V3 on a plausible home media surface. A generic unbranded screen may provide context; it is not included equipment. Do not invent cables, ports, remote controls, certification, app availability or unverified connection behavior. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 7,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the printed WiFi frequency bands exactly as supplied: 2.4GHz and 5.8GHz. Do not silently change 5.8 to 5.0 or add protocol generation, throughput, range or latency claims. Preserve only the evidenced top view. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 8,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied Android system and phone/tablet/laptop casting marketing claims with restrained generic diagrams. Do not state Android 13, named casting protocols, simultaneous casting, measured latency, Google certification or streaming-service certification. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 9,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Create an accurate dimension diagram from the source and the confirmed 78 by 78 by 17 mm specification. Use deterministic, manually checked typography and measurement arrows. Do not generatively invent a side or bottom view; the 17 mm height may be stated as specification text without depicting an unconfirmed face. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S4",
+      "slot_number": 10,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Use the actual authorized package-content visuals. The bounded positive list is V3 box, remote, HDMI-plug cable, USB-C-plug cable, Model V3 User Manual and Android TV Box packaging. Do not assert a complete exclusive BOM, add a power adapter, infer cable other ends or invent remote rear details. Manually verify all visible items and text. Gallery art direction: Light cool blue information panels and clear hierarchy without performance symbolism."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 1,
+      "image_use": "MAIN",
+      "route": "comfyui",
+      "instruction": "Create a faithful top-view V3 product photograph on pure white. Show one complete unit once, large in frame, with no promotional overlay, frame, backing board, extra parts or packaging. Preserve the rounded silhouette and the original printed brand and artwork exactly. MAIN uses pure white and no promotional overlay regardless of gallery style."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 2,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Build a clear product overview using only the evidenced top view. Explain 2GB RAM and 16GB storage using restrained English annotations; preserve the source product and do not invent visible interfaces. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 3,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Show the original top-view product with clear 2GB RAM and 16GB Storage callouts. These are supplied marketing specifications, not independently measured usable capacity or speed. Avoid expansion, RAM type or performance claims. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 4,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the verified printed processor specifications beside the unchanged top-view enclosure: GK6320, quad-core 64-bit Cortex-A55, up to 2.0GHz. Do not expose or invent the internal board or claim benchmark results. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 5,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied H.265, 4K and 60fps playback specification without claiming every streaming service, app, subscription or content source supports it. Retain the evidenced top view and avoid third-party app logos or certification badges. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 6,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Place a faithful top-view V3 on a plausible home media surface. A generic unbranded screen may provide context; it is not included equipment. Do not invent cables, ports, remote controls, certification, app availability or unverified connection behavior. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 7,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the printed WiFi frequency bands exactly as supplied: 2.4GHz and 5.8GHz. Do not silently change 5.8 to 5.0 or add protocol generation, throughput, range or latency claims. Preserve only the evidenced top view. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 8,
+      "image_use": "GALLERY",
+      "route": "comfyui",
+      "instruction": "Present the supplied Android system and phone/tablet/laptop casting marketing claims with restrained generic diagrams. Do not state Android 13, named casting protocols, simultaneous casting, measured latency, Google certification or streaming-service certification. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 9,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Create an accurate dimension diagram from the source and the confirmed 78 by 78 by 17 mm specification. Use deterministic, manually checked typography and measurement arrows. Do not generatively invent a side or bottom view; the 17 mm height may be stated as specification text without depicting an unconfirmed face. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    },
+    {
+      "style_id": "S5",
+      "slot_number": 10,
+      "image_use": "GALLERY",
+      "route": "manual_import",
+      "instruction": "Use the actual authorized package-content visuals. The bounded positive list is V3 box, remote, HDMI-plug cable, USB-C-plug cable, Model V3 User Manual and Android TV Box packaging. Do not assert a complete exclusive BOM, add a power adapter, infer cable other ends or invent remote rear details. Manually verify all visible items and text. Gallery art direction: Minimal neutral specification layout with sparse graphics and checked English typography."
+    }
+  ],
+  "binding_required": "Bind imported runtime fact/reference UUIDs and current project revision through the API; logical IDs are not runtime UUIDs. Freeze creates plans only. No generation intent is authorized by this file.",
+  "model_scope": "Current Flux2 reference compiler conditions on one selected source image. Other evidence is traced through the frozen plan; multi-image conditioning is not claimed. Packaging/dimension graphics use the supported manual-import route and still need actual files and review.",
+  "current_profile_copy_behavior": "goal_then_appearance consumes the frozen goal and appearance; separate copy field is not automatically rendered. Text must be included in an approved goal or added by a separately reviewed production route.",
+  "new_generation_posts": 0,
+  "quality_approved": false,
+  "gates_signed": []
+}

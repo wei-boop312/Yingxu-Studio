@@ -169,6 +169,12 @@ class ReadableManifest(unittest.TestCase):
         self.assertIn("图号 01（slot_id=slot-0001）", human)
         self.assertIn("交付编号：delivery-0001", human)
 
+    def test_per_image_use_overrides_project_default_and_legacy_falls_back(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["files"][0]["image_use"] = "MAIN"
+        self.assertIn("本图用途：MAIN", readable_manifest(manifest))
+        self.assertIn("本图用途：GALLERY", readable_manifest(self.manifest))
+
     def test_pending_slots_keep_slot_number_and_reason(self):
         manifest = dict(self.manifest)
         manifest["scope"] = "partial"

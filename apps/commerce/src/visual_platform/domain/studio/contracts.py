@@ -102,6 +102,7 @@ class PlanWrite(StrictModel):
     reference_ids: list[UUID] = Field(min_length=1, max_length=50)
     allowed_faces: list[Face] = Field(min_length=1, max_length=6)
     route: Literal["manual_import", "offline_fixture", "comfyui"] = "manual_import"
+    image_use: Literal["MAIN", "GALLERY", "DETAIL"] | None = None
 
 
 class ImportOutput(StrictModel):

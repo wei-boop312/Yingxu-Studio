@@ -1,5 +1,5 @@
 {
-  "status": "PREPARED_NOT_EXECUTED",
+  "status": "DEFERRED_TO_USER_MANUAL_TEST",
   "source_output_id": "9c5830c4-a9e5-5e4f-ab89-26534d365a8a",
   "source_review": "critical_rework",
   "source_asset_sha256": "6b113d530296adeff6748a5030205557a9fd206d76ba19dbd44abf4925088a78",
@@ -17,7 +17,7 @@
   "max_generation_posts": 1,
   "paid_calls": 0,
   "automatic_retry": false,
-  "authorization": "PENDING_SEPARATE_USER_REPLY",
+  "authorization": "SUPERSEDED_BY_USER_CODE_FIRST_MANUAL_IMAGE_TESTING",
   "acceptance": [
     "Raw host image is 768x768, not merely resized to it",
     "Rounded silhouette and printed markings match original evidence",
@@ -27,5 +27,6 @@
   "limitations": [
     "Manual appearance fact remains manual; no real AI understanding claimed",
     "Prompt constraints do not establish quality without actual output review"
-  ]
+  ],
+  "agent_generation_allowed": false
 }

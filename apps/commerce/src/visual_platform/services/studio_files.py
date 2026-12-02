@@ -109,6 +109,7 @@ def readable_manifest(manifest):
         lines += [
             f"图号 {item['slot_number']:02d}（slot_id={item['slot_id']}）",
             f"  文件名：{item['filename']}",
+            f"  本图用途：{item.get('image_use', manifest['image_use'])}",
             f"  文件哈希 SHA256：{item['sha256']}",
             f"  规格：{item['width']}x{item['height']} {item['mime']} {item['byte_size']} 字节",
             f"  输出版本：output_id={item['output_id']}；"
