@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "scope": "Eight source-bound real V3 facts saved via actual API; existing TOP-only manual appearance unchanged",
+  "fact_keys": [
+    "dimensions",
+    "package_list",
+    "memory_spec",
+    "chipset_spec",
+    "android_marketing_claim",
+    "casting_marketing_claim",
+    "playback_spec",
+    "wifi_bands_spec"
+  ],
+  "new_facts": 8,
+  "existing_appearance_preserved": true,
+  "ai_understanding_executed": false,
+  "generation_posts": 0,
+  "commercial_quality_approved": false,
+  "unknowns_preserved": [
+    "Android 13 具体版本（两图均未出现，不按目录名写 confirmed）",
+    "Google 认证 / 应用商店授权 / 所有流媒体 4K60 / 付费流媒体认证（明确不添加为事实）",
+    "具体投屏协议、多端同时投屏、蓝牙版本、实测兼容性及延时",
+    "WiFi 协议代际、实测速度、蓝牙信息",
+    "包装清单完整/排他 BOM、标配/选配、独立电源适配器有无与电源规格、其他 8 张包装图冲突核对（有限 package_list 有界确认不涵盖）",
+    "性能规格实测（可用存储/内存制式/实际速度/持续频率）",
+    "电气参数（接口额定、线材另一端与长度、小圆孔用途）",
+    "机顶盒底面、剩余无接口侧独立完整视图、遥控器背面、正交六面映射",
+    "appearance_profile_id、用户正式商家 SKU/ASIN/商品型号（内部操作编号 YS-V3-A 已填 SkuCreate.code，但非此类正式编码）",
+    "所有运行时数据库 UUID（导入前未知）"
+  ],
+  "gates_signed": []
+}

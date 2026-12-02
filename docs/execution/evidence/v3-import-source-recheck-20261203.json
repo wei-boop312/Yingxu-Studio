@@ -1,0 +1,145 @@
+{
+  "result": "PASS",
+  "scope": "Original material byte verification only; no import or AI recognition",
+  "fixture_sha256": "960cd0636eeca953492bb7cd40b8995f8753c6298a4f8481aed4bf9a4e157b8a",
+  "assets": [
+    {
+      "id": "IMG-01",
+      "result": "PASS",
+      "sha256": "3d7fee14c729d393afad9241151819095f023a617b852816c02e10f6a27963fc",
+      "bytes": 5648014,
+      "dimensions": "3000x3000",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "IMG-02",
+      "result": "PASS",
+      "sha256": "2d57be9c1be699581051735c56566b7d2a26d8028aab6ce9ad51d9ebd7ceba99",
+      "bytes": 5654741,
+      "dimensions": "3000x3000",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "IMG-03",
+      "result": "PASS",
+      "sha256": "fc662f90cab5bf29f586f775c8d8dd4c5f3d81225464bf05c2be8d3455ab9dff",
+      "bytes": 5233191,
+      "dimensions": "3000x3000",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "IMG-04",
+      "result": "PASS",
+      "sha256": "9eeee638ab290cee288f9e52513331db91eff4bd68d4a5d427e484b11b71e11e",
+      "bytes": 5253412,
+      "dimensions": "3000x3000",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "IMG-05",
+      "result": "PASS",
+      "sha256": "88424a019d1398a268acd6e154ce10663e005a4bfa4c56dafb988bbd3273874a",
+      "bytes": 5822358,
+      "dimensions": "3000x3000",
+      "face": "TOP"
+    },
+    {
+      "id": "IMG-06",
+      "result": "PASS",
+      "sha256": "e0b15989cb25b83154fb99a637c11654b0bc3f55515c7cb42aa0092f24ec76c1",
+      "bytes": 6301260,
+      "dimensions": "3000x3000",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "DIM-01",
+      "result": "PASS",
+      "sha256": "fcbe028d5cc9986114892e061962530195fd284530f2714c45d183b7d5918a5a",
+      "bytes": 1978907,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "DIM-02",
+      "result": "PASS",
+      "sha256": "0d79b471bc51a25bc50db7cf2b31ab1ee7a99ee061daeec68344b7a3c34189a6",
+      "bytes": 1290565,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "PKG-01",
+      "result": "PASS",
+      "sha256": "9f744b890feaf75d24a21e987530fa6d12d95f7dea00c768bbe7c23b6805ea5f",
+      "bytes": 1961472,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "PKG-02",
+      "result": "PASS",
+      "sha256": "ef0f83902630bcea1d1efa443a28e94d7389f0b02bc1a250f5b982289f611b62",
+      "bytes": 2070132,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "MEM-01",
+      "result": "PASS",
+      "sha256": "fb801c2b603e2ebb7acfc983b294a8a8cc1dfcf5b0438a225acac5cbd11c43d9",
+      "bytes": 1934625,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "CHP-01",
+      "result": "PASS",
+      "sha256": "6417e0a9b2626d8aea3906155dd1b4281737732cfd8d3f97231f02a22deba4b6",
+      "bytes": 1756237,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "AND-01",
+      "result": "PASS",
+      "sha256": "c657b1275f9461341f73156c32063c8e89fa96ee47aca17bcc1dd1d749dc34df",
+      "bytes": 2289544,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "AND-02",
+      "result": "PASS",
+      "sha256": "7103805797aebe43c5592bbe1cf79241d2f815908f8baf9556b8396ab3d114cf",
+      "bytes": 2252038,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "CAS-01",
+      "result": "PASS",
+      "sha256": "dc6fecde381a02aa923ed8c257305574d6521ec6175004c6055d0a8cf018c436",
+      "bytes": 2187508,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "PBK-01",
+      "result": "PASS",
+      "sha256": "c72b01c8b367e07f37bb46d741e2c639a320196c760f32e1638651e3aacd7eec",
+      "bytes": 2318394,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    },
+    {
+      "id": "WIF-01",
+      "result": "PASS",
+      "sha256": "6df9ee192182de7e6ac12c2520f5422f54d58d42394c3599ce44f5bdfe132d3a",
+      "bytes": 2051572,
+      "dimensions": "1254x1254",
+      "face": "UNKNOWN"
+    }
+  ],
+  "generation_posts": 0,
+  "gates_signed": []
+}

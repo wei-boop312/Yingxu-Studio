@@ -1,0 +1,113 @@
+{
+  "result": "OBSERVED",
+  "scope": "Server readiness after actual source/fact import; readiness is not quality or delivery approval",
+  "slots": [
+    {
+      "display_number": 1,
+      "title": "首图",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": true
+    },
+    {
+      "display_number": 2,
+      "title": "总览",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 3,
+      "title": "卖点一",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 4,
+      "title": "卖点二",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 5,
+      "title": "卖点三",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 6,
+      "title": "使用场景",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 7,
+      "title": "细节",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 8,
+      "title": "补充说明",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 9,
+      "title": "尺寸",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    },
+    {
+      "display_number": 10,
+      "title": "包装配件",
+      "readiness": {
+        "status": "ready",
+        "reasons": []
+      },
+      "plan_stale": false,
+      "has_frozen_plan": false
+    }
+  ],
+  "allowed_physical_faces": [
+    "TOP"
+  ],
+  "output_count": 1,
+  "delivery_count": 0,
+  "generation_posts": 0,
+  "gates_signed": []
+}
