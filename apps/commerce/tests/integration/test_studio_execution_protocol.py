@@ -5,9 +5,11 @@ tests do not claim that a model produced an image or that bytes meet V3 quality.
 """
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
+from threading import Barrier
 from uuid import UUID, uuid4
 
 import psycopg
@@ -145,6 +147,25 @@ class ExecutionProtocolTests(ExecutionFixture):
             self.advance(recovered, "start_submission", owner="worker-two")
         with self.assertRaises(psycopg.errors.RaiseException):
             self.advance(recovered, "failed", owner="worker-two")
+
+    def test_concurrent_native_claims_have_exactly_one_lease_owner(self):
+        identity = self.create_intent()
+        start = Barrier(8)
+
+        def contender(index):
+            owner = "native-contender-" + str(index)
+            with self.worker_connection() as connection:
+                start.wait(timeout=15)
+                return connection.execute(
+                    "SELECT ops.claim_studio_intent(%s,%s)", (identity, owner)
+                ).fetchone()[0]
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            claimed = list(pool.map(contender, range(8)))
+        winners = [job for job in claimed if job is not None]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual(winners[0]["status"], "preparing")
+        self.assertEqual(winners[0]["fencing_token"], 1)
 
     def test_stale_plan_spec_is_rejected_at_freeze_and_failure_is_committed(self):
         job = self.claim(self.create_intent())
