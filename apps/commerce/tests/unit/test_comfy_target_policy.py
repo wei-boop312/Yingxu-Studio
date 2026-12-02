@@ -6,6 +6,7 @@ instead of the old checkpoint's hardcoded ``0.43.0`` equality guard, and that
 connection-test readiness is never confused with inference readiness.
 """
 
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -281,6 +282,60 @@ class DiagnosisStateTests(unittest.TestCase):
         # literal version number is privileged anywhere in the classifier.
         arbitrary = parse(profile_doc(accepted_versions=["9.9.9"]))
         self.assertEqual(diagnosis(arbitrary, server_version="9.9.9").state, target.READY)
+
+    def test_execution_contract_ignores_unbound_asset_browser_defaults_only(self):
+        profile = parse(profile_doc())
+        before = object_info()
+        after = copy.deepcopy(before)
+        after["UnusedDatasetBrowser"] = {
+            "input": {"required": {"folder": ["STRING", {"default": "input/yingxu"}]}}
+        }
+        self.assertNotEqual(
+            diagnosis(profile, before).target_fingerprint,
+            diagnosis(profile, after).target_fingerprint,
+        )
+        self.assertEqual(
+            target.execution_contract_sha256(profile, before),
+            target.execution_contract_sha256(profile, after),
+        )
+        after["KSampler"]["input"]["required"]["steps"] = ["INT", {"min": 2}]
+        self.assertNotEqual(
+            target.execution_contract_sha256(profile, before),
+            target.execution_contract_sha256(profile, after),
+        )
+
+    def test_only_explicit_upload_picker_choices_are_excluded_without_mutation(self):
+        profile = parse(profile_doc())
+        before = object_info()
+        before["LoadImage"]["input"]["required"]["image"].append({"image_upload": True})
+        saved = copy.deepcopy(before)
+        after = copy.deepcopy(before)
+        after["LoadImage"]["input"]["required"]["image"][0].append("yingxu/new-owned-input.png")
+        self.assertEqual(
+            target.execution_contract_sha256(profile, before),
+            target.execution_contract_sha256(profile, after),
+        )
+        self.assertEqual(before, saved)
+        after["LoadImage"]["input"]["required"]["image"][1]["image_upload"] = False
+        self.assertNotEqual(
+            target.execution_contract_sha256(profile, before),
+            target.execution_contract_sha256(profile, after),
+        )
+        unmarked = object_info()
+        changed = copy.deepcopy(unmarked)
+        changed["LoadImage"]["input"]["required"]["image"][0].append("different.png")
+        self.assertNotEqual(
+            target.execution_contract_sha256(profile, unmarked),
+            target.execution_contract_sha256(profile, changed),
+        )
+        model_change = copy.deepcopy(before)
+        model_change["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0].append(
+            "new-model.safetensors"
+        )
+        self.assertNotEqual(
+            target.execution_contract_sha256(profile, before),
+            target.execution_contract_sha256(profile, model_change),
+        )
 
 
 class Flux2ProfileTests(unittest.TestCase):

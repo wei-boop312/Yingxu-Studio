@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from dataclasses import dataclass, field
 
 # Explicit version strategies. ``unverified`` is the default: a target may be
@@ -342,6 +343,37 @@ def model_choices(object_info, loader_class):
                 if name in ("ckpt_name", "model_name", "unet_name", "vae_name", "clip_name"):
                     choices.update(str(item) for item in definition[1].get("options", ()))
     return tuple(sorted(choices))
+
+
+def execution_contract_sha256(profile: TargetProfile, object_info: dict) -> str:
+    """Fingerprint bound execution nodes, not unrelated asset browser defaults.
+
+    Full object_info integrity remains independently verified and retained.
+    Only the bound image loader's explicitly upload-enabled image picker may
+    vary: exact owned input bytes/path are separately checked before compile.
+    Loader flags, all other inputs, outputs and model choices stay significant.
+    """
+    classes = set(profile.required_capabilities.values())
+    contracts = {name: deepcopy(object_info.get(name)) for name in sorted(classes)}
+    loader = contracts.get(profile.required_capabilities.get("image_loader", ""))
+    if isinstance(loader, dict):
+        inputs = loader.get("input")
+        if isinstance(inputs, dict):
+            for group in ("required", "optional"):
+                fields = inputs.get(group)
+                if not isinstance(fields, dict):
+                    continue
+                definition = fields.get("image")
+                if (
+                    isinstance(definition, list)
+                    and len(definition) > 1
+                    and isinstance(definition[0], list)
+                    and all(isinstance(item, str) for item in definition[0])
+                    and isinstance(definition[1], dict)
+                    and definition[1].get("image_upload") is True
+                ):
+                    definition[0] = ["<owned-image-upload-bound-and-read-back-separately>"]
+    return canonical_sha256(contracts)
 
 
 @dataclass(frozen=True)

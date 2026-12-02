@@ -44,6 +44,7 @@ from visual_platform.providers.comfyui import (
 from visual_platform.providers.comfyui_target import (
     IMAGE_INFERENCE,
     classify_diagnosis,
+    execution_contract_sha256,
     parse_profile,
 )
 from visual_platform.services import studio_files
@@ -158,6 +159,15 @@ class StudioComfyWorker:
         elif not first_verdict.connection_test_ready:
             raise ValueError("target_not_ready_for_connection_test:" + first_verdict.state)
 
+        before_contract = execution_contract_sha256(self.profile, nodes)
+        before_environment = await self.preserve(
+            job,
+            "environment",
+            json.dumps(
+                {"phase": "before-upload", "summary": summary, "object_info": nodes}, sort_keys=True
+            ).encode(),
+        )
+
         raw = await self.source(job)
         input_name = await self.client.upload_exact(raw, job["source"]["sha256"], UUID(job["id"]))
 
@@ -173,9 +183,15 @@ class StudioComfyWorker:
                 raise ValueError("target_changed_before_compile:" + verdict.state)
         elif not verdict.connection_test_ready:
             raise ValueError("target_changed_before_compile:" + verdict.state)
-        # Target identity/version/capability set must be stable between the
-        # pre-upload and post-upload diagnoses; otherwise nothing is submitted.
-        if verdict.target_fingerprint != first_verdict.target_fingerprint:
+        # Uploading our input can change unrelated dataset/image-browser node
+        # defaults in object_info. Preserve both FULL catalogs and their hashes,
+        # but require the exact server version and bound execution contracts to
+        # stay stable. This still fences model choices, node IO and parameters.
+        after_contract = execution_contract_sha256(self.profile, nodes)
+        if (
+            verdict.server_version != first_verdict.server_version
+            or after_contract != before_contract
+        ):
             raise ValueError("target_identity_changed_during_preparation")
 
         binding = {
@@ -198,6 +214,10 @@ class StudioComfyWorker:
         snapshot = {
             **{k: v for k, v in compiled.items() if k not in ("basis", "frozen_basis")},
             "environment": environment,
+            "environment_before_upload": before_environment,
+            "pre_upload_object_info_sha256": first_verdict.object_info_sha256,
+            "execution_contract_sha256": after_contract,
+            "preparation_identity_scope": "exact-server-version-and-bound-execution-node-contracts",
             "source_asset_version_id": job["source_asset_version_id"],
             "input_sha256": job["source"]["sha256"],
             "input_name": input_name,

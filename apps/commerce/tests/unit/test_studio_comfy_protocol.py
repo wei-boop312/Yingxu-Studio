@@ -268,6 +268,52 @@ def make_worker(job, **options):
 
 
 class SubmissionOrderingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_upload_changes_to_unbound_asset_browser_do_not_block_one_submission(self):
+        worker, pool, client = make_worker(build_job())
+        original = client.diagnose
+        reads = 0
+
+        async def diagnosis():
+            nonlocal reads
+            summary, nodes = await original()
+            reads += 1
+            nodes["UnusedDatasetBrowser"] = {
+                "input": {
+                    "required": {
+                        "folder": ["STRING", {"default": "input" if reads == 1 else "input/yingxu"}]
+                    }
+                }
+            }
+            summary["object_info_sha256"] = digest(nodes)
+            return summary, nodes
+
+        client.diagnose = diagnosis
+        await worker.prepare(pool.job)
+        self.assertEqual(len(client.submit_calls), 1)
+        self.assertTrue(client.marker_seen_at_post)
+        self.assertEqual(pool.status, "submitted")
+
+    async def test_required_node_contract_drift_blocks_submission(self):
+        job = build_job()
+        worker, pool, client = make_worker(job)
+        original = client.diagnose
+        reads = 0
+
+        async def diagnosis():
+            nonlocal reads
+            summary, nodes = await original()
+            reads += 1
+            if reads == 2:
+                nodes["KSampler"]["input"]["required"]["steps"] = ["INT", {"min": 2}]
+            summary["object_info_sha256"] = digest(nodes)
+            return summary, nodes
+
+        client.diagnose = diagnosis
+        with self.assertRaisesRegex(ValueError, "target_identity_changed_during_preparation"):
+            await worker.prepare(job)
+        self.assertEqual(client.submit_calls, [])
+        self.assertIsNone(pool.submission_started_at)
+
     async def test_marker_is_committed_before_the_only_post(self):
         job = build_job()
         worker, pool, client = make_worker(job)
