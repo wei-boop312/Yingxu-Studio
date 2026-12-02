@@ -35,6 +35,15 @@ class ComfyUnavailable(RuntimeError):
     pass
 
 
+class ComfyAuthenticationRequired(ComfyUnavailable):
+    """Explicit auth failure on the configured target; never a discovery hint.
+
+    Kept as a ComfyUnavailable subclass so existing ``except ComfyUnavailable``
+    handlers keep working, while the API/worker can distinguish an auth/ACL
+    rejection from an unreachable or incompatible target.
+    """
+
+
 class ComfyUncertain(RuntimeError):
     """A mutation may have happened. Query the preallocated ID, never submit again."""
 
@@ -75,6 +84,8 @@ class LocalComfy:
 
     async def read_json(self, path):
         status, raw = await self.request("GET", path)
+        if status in (401, 403):
+            raise ComfyAuthenticationRequired("comfy_authentication_required")
         if status != 200:
             raise ComfyUnavailable("comfy_read_rejected")
         try:

@@ -44,6 +44,11 @@ class ProjectCreate(StrictModel):
         return self
 
 
+class ProjectSpecWrite(StrictModel):
+    expected_revision: int = Field(strict=True, gt=0)
+    output: OutputSpec
+
+
 class SlotAddition(StrictModel):
     title: Text
     purpose: Literal["product", "dimensions", "package"] = "product"
@@ -103,6 +108,32 @@ class ImportOutput(StrictModel):
     source_asset_version_id: UUID
     route: Literal["manual_import", "offline_fixture"] = "manual_import"
     source_note: str = Field(strict=True, min_length=1, max_length=2000)
+
+
+class ExecutionCreate(StrictModel):
+    """Create a durable Studio execution intent.
+
+    ``execution_kind`` distinguishes a connection-only transport test from a
+    real, model-inference workflow; both require an explicit operator-bound
+    profile id and explicit confirmation. Nothing is submitted automatically:
+    the API only persists an intent for the fenced worker to claim.
+    """
+
+    expected_revision: int = Field(strict=True, gt=0)
+    plan_id: UUID
+    source_asset_version_id: UUID
+    execution_kind: Literal["connection_test", "image_inference"] = "connection_test"
+    profile_id: str = Field(strict=True, min_length=1, max_length=120)
+    # The caller must pin the exact operator-bound profile bytes, not just its
+    # id: a same-id profile with different capabilities/models must be refused.
+    expected_profile_sha256: str = Field(strict=True, pattern=r"^[0-9a-f]{64}$")
+    confirmed_target_execution: bool = Field(strict=True)
+
+    @model_validator(mode="after")
+    def explicit_confirmation(self):
+        if self.confirmed_target_execution is not True:
+            raise ValueError("explicit_target_execution_confirmation_required")
+        return self
 
 
 CheckResult = Literal["passed", "failed", "unknown", "not_applicable"]

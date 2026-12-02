@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
-import {readFileSync,mkdirSync} from 'node:fs';
+import {readFileSync,mkdirSync,copyFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
@@ -9,10 +10,26 @@ const python=path.join(commerce,process.platform==='win32'?'.venv/Scripts/python
 const fixture=path.join(commerce,'tests/fixtures/studio/synthetic-sku-a.png');
 const evidence=path.resolve(commerce,'docs/evidence');
 
+// M3 evidence capture is opt-in: scripts/ci_native.py exports these public run
+// metadata only for the isolated CI run. Ordinary local e2e stays silent.
+const m3Enabled=process.env.STUDIO_M3_EVIDENCE==='1';
+const m3Dir=process.env.STUDIO_M3_EVIDENCE_DIR||'';
+const m3RunId=process.env.STUDIO_M3_RUN_ID||'';
+const m3Commit=process.env.STUDIO_M3_COMMIT_SHA||'';
+const m3Fixture=process.env.STUDIO_M3_FIXTURE_MANIFEST_HASH||'';
+const sha256=(file:string)=>createHash('sha256').update(readFileSync(file)).digest('hex');
+
 test('套图业务闭环：真实服务、人工导入、逐项审核、8/10部分交付',async({page})=>{
  test.setTimeout(240000);
  page.setDefaultTimeout(12000);
  mkdirSync(evidence,{recursive:true});
+ // Real UTC start of THIS browser test, plus a stage collector fed only by
+ // real responses / DOM observations / assertion results after each assertion.
+ const browserStartedAt=new Date().toISOString();
+ const stages:Array<{name:string;observed:Record<string,unknown>;assertion:{checked:boolean;passed:boolean}}>=[];
+ const stage=(name:string,observed:Record<string,unknown>,passed:boolean)=>{
+  stages.push({name,observed,assertion:{checked:true,passed}});
+ };
  const provision=JSON.parse(execFileSync(python,['scripts/create_e2e_account.py'],{cwd:commerce,encoding:'utf8'}));
  const account=JSON.parse(readFileSync(provision.account_file,'utf8'));
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
@@ -81,6 +98,7 @@ const choose=async(name:string,text:string)=>{
  await page.getByRole('button',{name:'保存事实版本',exact:true}).click();
  const factResponse=await factSaved;expect(factResponse.status(),JSON.stringify({response:await factResponse.json(),input:factResponse.request().postDataJSON()})).toBe(201);
  await expect(page.getByText('事实已保存；0个图号需复核',{exact:true})).toBeVisible();
+ stage('fact_saved',{status_code:factResponse.status()},factResponse.status()===201);
  await page.getByRole('tab',{name:'2 套图策划'}).click();
  await expect(page.getByRole('button',{name:'策划图9',exact:true})).toBeDisabled();
  await expect(page.getByRole('button',{name:'策划图10',exact:true})).toBeDisabled();
@@ -108,16 +126,22 @@ const choose=async(name:string,text:string)=>{
  await page.getByRole('button',{name:'创建正式交付',exact:true}).click();
  await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
  await expect(page.getByText('部分范围',{exact:true})).toBeVisible();
+ const partialVisible=await page.getByText('正式交付 · 8/10张',{exact:true}).isVisible();
+ stage('partial_8_of_10',{label_visible:partialVisible},partialVisible);
  const downloadEvent=page.waitForEvent('download');
  await page.getByRole('link',{name:'下载独立图片和清单'}).click();
  const download=await downloadEvent;const zip=path.join(evidence,'synthetic-studio-partial.zip');await download.saveAs(zip);
  const verification=execFileSync(python,['-c',
   "import sys,json,hashlib; from zipfile import ZipFile; from io import BytesIO; from PIL import Image; z=ZipFile(sys.argv[1]); m=json.loads(z.read('manifest.json')); assert m['delivered_count']==8 and m['total_slots']==10 and m['scope']=='partial'; assert len(m['pending_slots'])==2; assert all(hashlib.sha256(z.read(f['filename'])).hexdigest()==f['sha256'] for f in m['files']); assert all(Image.open(BytesIO(z.read(f['filename']))).size==(1600,1600) for f in m['files']); assert all(not f['real_model_execution'] for f in m['files']); print('8 exact reviewed files; 2 pending; no real-model claim')",zip],{encoding:'utf8'});
  expect(verification).toContain('8 exact reviewed files');
+ stage('partial_zip_verification',{stdout:verification.trim()},verification.includes('8 exact reviewed files'));
  await page.screenshot({path:path.join(evidence,'browser-studio-partial-delivery.png'),fullPage:true});
  await page.getByRole('button',{name:'保存方案案例'}).click();await expect(page.getByText('案例已保存，未继承到其他SKU',{exact:true})).toBeVisible();
  await page.reload();await expect(page.getByRole('heading',{name:'套图项目',exact:true})).toBeVisible();
  await page.getByRole('tab',{name:'4 文件交付'}).click();await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
+ const reloadHeadingVisible=await page.getByRole('heading',{name:'套图项目',exact:true}).isVisible();
+ const reloadPartialVisible=await page.getByText('正式交付 · 8/10张',{exact:true}).isVisible();
+ stage('reload_recovery',{heading_visible:reloadHeadingVisible,partial_delivery_persisted:reloadPartialVisible},reloadHeadingVisible&&reloadPartialVisible);
  // 同一合成项目补齐 09/10 证据：当前 SKU 的包装视觉参考 + dimensions/package_list 事实。
  await page.getByRole('tab',{name:'1 商品资料'}).click();
  await page.getByLabel('参考图片',{exact:true}).setInputFiles(fixture);
@@ -126,7 +150,8 @@ const choose=async(name:string,text:string)=>{
  await page.getByLabel('已核对当前SKU归属、素材职责和可见面').check();
  const refSaved=page.waitForResponse(r=>r.url().includes('/studio/skus/')&&r.url().endsWith('/references')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'归档参考素材',exact:true}).click();
- expect((await refSaved).status()).toBe(201);
+ const refResponse=await refSaved;expect(refResponse.status()).toBe(201);
+ stage('packaging_reference_saved',{status_code:refResponse.status()},refResponse.status()===201);
  await expect(page.getByAltText('参考 FRONT')).toHaveCount(2);
  const addFact=async(factProject:string,value:string)=>{
   await choose('事实项目',factProject);
@@ -141,6 +166,8 @@ const choose=async(name:string,text:string)=>{
   expect(response.status(),JSON.stringify({response:body})).toBe(201);
   // 新事实不得使已有 8 张计划失效：impacted_slots 必须为空。
   expect(body['impacted_slots']).toEqual([]);
+  stage('fact_added:'+factProject,{status_code:response.status(),impacted_slots:body['impacted_slots']},
+   response.status()===201&&Array.isArray(body['impacted_slots'])&&body['impacted_slots'].length===0);
  };
  await addFact('尺寸','Synthetic 100 mm，仅用于系统验收');
  await addFact('包装配件清单','Synthetic product only，仅用于系统验收');
@@ -171,6 +198,8 @@ const choose=async(name:string,text:string)=>{
  await page.getByRole('button',{name:'创建正式交付',exact:true}).click();
  await expect(page.getByText('正式交付 · 10/10张',{exact:true})).toBeVisible();
  await expect(page.getByText('完整范围',{exact:true})).toBeVisible();
+ const completeVisible=await page.getByText('正式交付 · 10/10张',{exact:true}).isVisible();
+ stage('complete_10_of_10',{label_visible:completeVisible},completeVisible);
  const completeCard=page.locator('.suite-delivery').filter({hasText:'正式交付 · 10/10张'});
  const completeEvent=page.waitForEvent('download');
  await completeCard.getByRole('link',{name:'下载独立图片和清单'}).click();
@@ -204,9 +233,70 @@ const choose=async(name:string,text:string)=>{
   "print('10/10 complete; first eight unchanged; no pending; human/JSON consistent; no extra files')"
  ].join('\n'),zip,completeZip],{encoding:'utf8'});
  expect(verify10).toContain('10/10 complete');
+ stage('complete_zip_verification',{stdout:verify10.trim()},verify10.includes('10/10 complete'));
  await page.screenshot({path:path.join(evidence,'browser-studio-complete-delivery.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:path.join(evidence,'browser-studio-mobile.png'),fullPage:true});
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+ const mobileNoOverflow=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
+ expect(mobileNoOverflow).toBeTruthy();
  expect(errors).toEqual([]);
+ stage('viewport_390px',{width:390,height:844,no_horizontal_overflow:mobileNoOverflow},mobileNoOverflow);
+ stage('no_page_errors',{page_errors:errors.length},errors.length===0);
+ // ---- M3 observations: written ONLY after the whole flow and 10/10 passed ----
+ if(m3Enabled&&m3Dir){
+  mkdirSync(m3Dir,{recursive:true});
+  const sampleDir=path.join(m3Dir,'m3-delivery-sample');mkdirSync(sampleDir,{recursive:true});
+  const sampleNames=['synthetic-studio-partial.zip','synthetic-studio-complete.zip'];
+  const samples=sampleNames.map(name=>{
+   const source=path.join(evidence,name);
+   const target=path.join(sampleDir,name);
+   copyFileSync(source,target); // original bytes of THIS run's two verified packages
+   const sourceHash=sha256(source);const targetHash=sha256(target);
+   expect(targetHash).toBe(sourceHash); // real byte-level equality, no fake hash
+   return {name,path:'work/ci-public/m3-evidence/m3-delivery-sample/'+name,
+    sha256:sourceHash,bytes:readFileSync(target).length,
+    bytes_match_browser_observation:targetHash===sourceHash};
+  });
+  const screenshotNames=['browser-studio-plan-desktop.png','browser-studio-partial-delivery.png',
+   'browser-studio-complete-delivery.png','browser-studio-mobile.png'];
+  const screenshots=screenshotNames.map(name=>{
+   const file=path.join(evidence,name);
+   return {name,path:'apps/commerce/docs/evidence/'+name,
+    sha256:sha256(file),bytes:readFileSync(file).length};
+  });
+  const assertions=[
+   {name:'partial_8_of_10_visible',actual:partialVisible,expected:true},
+   {name:'reload_recovered',actual:reloadHeadingVisible,expected:true},
+   {name:'partial_state_persisted_after_reload',actual:reloadPartialVisible,expected:true},
+   {name:'ten_of_ten_visible',actual:completeVisible,expected:true},
+   {name:'mobile_width_390_no_overflow',actual:mobileNoOverflow,expected:true},
+   {name:'page_errors_empty',actual:errors.length,expected:0},
+   {name:'partial_zip_verified',actual:verification.includes('8 exact reviewed files'),expected:true},
+   {name:'complete_zip_verified',actual:verify10.includes('10/10 complete'),expected:true},
+   {name:'first_eight_unchanged',actual:verify10.includes('10/10 complete'),expected:true},
+  ];
+  const observations={
+   run_id:m3RunId,commit_sha:m3Commit,fixture_manifest_hash:m3Fixture,
+   started_at:browserStartedAt,environment_id:'production-browser',verification_level:'L4',
+   stages,assertions,
+   flow:{partial_delivery:'8/10',complete_delivery:'10/10',
+    partial_delivery_visible:partialVisible,complete_delivery_visible:completeVisible},
+   reload:{after_reload_heading_visible:reloadHeadingVisible,
+    partial_state_persisted:reloadPartialVisible},
+   viewport:{width:390,height:844,no_horizontal_overflow:mobileNoOverflow},
+   screenshots,samples,
+   limitations:[
+    'Synthetic studio fixture; manual_import/offline sample routes, real_model_execution=false.',
+    'Not a real model execution and not a real product quality sign-off; no real V3 assets.',
+    'Only this run\'s two verified packages are copied into the owned CI-public '
+    +'subdirectory; no broad *.zip upload, no historical package or private config.',
+    'Screenshots are referenced and hashed by a current index, never duplicated or '
+    +'taken from historical root docs/execution/evidence/browser.',
+    'M0-M2 evidence gaps, A05 coverage and M4/M5 real quality remain out of scope.',
+    'BIZ_CLOSED stays PENDING_ROOT_ACCEPTANCE; no EXECUTION_CLOSED/PROJECT_ACCEPTED.',
+   ],
+  };
+  writeFileSync(path.join(m3Dir,'_browser-observations.json'),
+   JSON.stringify(observations,null,2)+'\n');
+ }
 });

@@ -79,3 +79,47 @@ Codex 已核验 R1 四产物与七源码指纹一致并完成静态初审（`COD
 ### Codex 第二轮提交前复核
 
 已核验 WB-W02-MANIFEST-COMPLETE-R2 四份产物及七份源码指纹；有界键盘选择、私有字段哨兵及精确版本/图号断言均已落实。Codex 使用锁定 Ruff 0.17.5 仅规范化两份测试文件，四份 Python 文件前后 AST 指纹完全相同；lint、格式、Node 仅语法解析及两段内嵌 Python AST 检查通过。WorkBuddy 原始产物和回执保持原样。此为源码与静态验收，未导入或执行本地项目、测试、服务或模型；新补丁仍须当前提交的远程隔离 CI 验证，不以旧提交结果替代，不签 BIZ_CLOSED 或真实 V3 商品质量。
+
+## 2026-12-02：WB-W02-M3-EVIDENCE-01 给既有 M3 断言补真实观察留档
+
+按正式工作包在冻结 HEAD `d24e82dd3f23841e3850319e903894fd2e9b571d` 的同一工作树，仅对白名单 6 文件实施：`apps/commerce/tests/integration/test_studio.py`、新增纯标准库 `apps/commerce/tests/integration/studio_evidence.py`、`apps/commerce/apps/web/e2e/studio.spec.ts`、`apps/commerce/scripts/ci_native.py`、两份 STATUS。不改生产 API/数据库 schema/产品 UI/依赖/workflow/根总看板，不提交推送。**本包只给已通过的 M3 行为断言添加「真实运行证据」的采集与汇总机制，不新增任何业务功能，不填假 PASS，不复制历史工件，不扩大 ZIP 上传。**
+
+机制：`ci_native.py` 仅在隔离 CI 运行时显式给既有测试进程传公开元数据——`STUDIO_M3_EVIDENCE=1` 启用开关、`work/ci-public/m3-evidence/` 公共目录、独立 `run_id`（区分新旧运行）、运行时 `GITHUB_SHA` 或实际 `git rev-parse HEAD`（不硬编码 d24）、UTC 起始时间与 fixture 清单真实 SHA256；该目录已被 native artifact 递归上传，故未改 workflow。`studio_evidence.py` 只用标准库，既可由原生测试导入，又在远程 CI 末尾以 CLI `summarize` 汇总；默认本地测试不产生任何报告。每份证据含计划规定 11 公共字段，`observed` 只取自该次实际响应、候选/交付文件字节、断言对照或退出码，在原有断言之后落盘；`result` 由真实 (actual, expected) 断言对照与「观察/断言/元数据/工件引用是否存在」派生，不由 `expected` 反推，也不手填 PASS；汇总严格拒绝缺失、失败、错误提交、错误运行或伪造 PASS 的记录，不因总套件绿补造结论。
+
+覆盖 T03-01..05：导入/待审核/资格、真实 `offline_fixture` 路线与路线拒绝、候选文件真实哈希、未审核与返工/关键错误的 API 层拒绝、换图审核失效与计划/输出/审核绑定、8/10 与 10/10 交付清单及前 8 版本与字节不变对比、包名集合/规格/绑定/包与逐文件 SHA256/JSON 与人读一致的校验数据、打包期事实修订 409 与 failed 以及新增受控存储写入失败 503 且不留 ready/completed。浏览器侧沿原全流程在断言之后保存阶段响应、reload 服务端恢复、8/10→10/10、390px 无横向溢出；`browser-screenshots/index.json` 只指向并哈希本轮现有 `browser-studio-*.png`（不重复造图、不引用历史根 docs 截图）；`m3-delivery-sample/` 仅把本轮浏览器验证过的两个 ZIP 按原字节复制并核对哈希。既有键盘 `choose` 辅助、全部 8/10 与 10/10、隐私哨兵、原有断言、超时与恢复测试全部保留，未 skip、未 force、未固定 sleep、未放宽超时；未触碰真实 V3 原素材，未把合成质量标签当真实商品签收，公共报告只含白名单公开字段，不含原始 HTTP 头、token、email/password、DSN、object_key/bucket/签名 URL。
+
+当前运行的 `m3-business-gate.json` 只写在这个新的公共目录，仓库历史同名文件不改；`m3_behavior` 仅在全部真实观察满足后方可 PASS，但 `BIZ_CLOSED` 保持 `PENDING_ROOT_ACCEPTANCE`：M0-M2 缺失证据、A05 覆盖、真实执行 M4 与真实画质 M5 仍待后续对账，本包不得签 BIZ_CLOSED / EXECUTION_CLOSED / PROJECT_ACCEPTED。
+
+核对仅标准库文本/JSON/AST 静态解析与 git 只读 `diff --check`；未导入或运行项目模块/包入口、任何单测/契约/原生集成、Playwright/浏览器、服务/端口/PG/MQ/S3、WSL/Docker/GPU/模型，未联网付费、未读凭据、未提交推送。**所有新证据当前均 NOT_RUN**：本包只是采集与汇总源码，真实观察须由 Codex 审阅后在 GitHub 隔离 CI 实际执行产生；`d24e82d` 四项 CI 全绿是旧提交结论，不能冒充本补丁通过。产物见 `outputs/映序Studio任务拆分/W02-M3运行证据/`，原子写 `协作状态/WORKBUDDY-DONE.json` 与 `DONE-WB-W02-M3-EVIDENCE-01.json` 后停止等待 Codex 验收；不改总看板与 `CODEX-STATE.json`。停止线为本周剩余 20%。
+
+## 2026-12-02：WB-CORE-A-01 集中实现 M4 执行核心 A（源码交付，未运行）
+
+按 `协作状态/NEXT-WB-CORE-A-01.txt` 在 HEAD `d24e82dd3f23841e3850319e903894fd2e9b571d` 的同一工作树继续：M3 六文件未提交改动全部保留、不回滚/不覆盖；Codex 并行新增的前端 `StudioExecutionPanel.tsx`/`execution.css` 等不修改。本轮只做源码与「只编写、不运行」的回归用例，不生成四件套/大补丁/指纹清单/DONE 标记，最终只交一份简短 `outputs/映序Studio任务拆分/执行核心A/HANDOFF.txt`。
+
+目标与诊断：新增纯标准库 `src/visual_platform/providers/comfyui_target.py`，只接受 `STUDIO_COMFY_URL` 显式 loopback 目标与 operator-bound profile；`version_policy` 为 `unverified/exact/declared_set/minimum`，诊断状态区分不可达/认证失败/响应不兼容/版本未验证/版本不接受/缺节点/缺模型/就绪，并把 `connection_test_ready` 与 `inference_ready` 分离。旧 checkpoint 硬编码 `server_version == "0.43.0"` 与静态安装 `0.46.2` 冒充宿主身份均不沿用。`providers/comfyui.py` 新增 `ComfyAuthenticationRequired(ComfyUnavailable)` 以区分 401/403，不破坏既有 `except ComfyUnavailable` 与 contract 调用序列。
+
+编译与快照：`integrations/comfyui-architect/workflow_architect/studio_compile.py` 复用 `CapabilityRegistry`/`WorkflowValidator` 提供两条分离路径——连接测试仅 `LoadImage→SaveImage` 且明确 `connection_only=True`/`real_model_execution=False`；图像推理编译含 `CheckpointLoaderSimple`/`CLIPTextEncode`/`VAEEncode`/`KSampler`/`VAEDecode`/`SaveImage` 的真实 img2img 工作流，节点/模型/工作流/profile/事实/规格/原图字节哈希不可变绑定，缺模板/节点/模型即拒绝，不下载、不推理。
+
+意图与执行：新增 `0075_studio_execution.sql/.py`（实际 head 为 `0074`）建 `app.studio_execution_intents`/`app.studio_execution_receipts`，启用 RLS 与角色分离；`ops.studio_frozen_basis()` 由数据库自身表构造冻结依据，worker 只能提交编译 snapshot。`ops.advance_studio_intent(...,'start_submission')` 在设置提交标记前锁 `app.studio_projects` 并调 `ops.studio_basis_drift()` 原子重核 plan/fact/spec/source/target/profile，漂移即 definitive 关闭并 RETURN（不抛异常回滚）——修复旧候选 CP-04 竞态；worker 在 freeze 与 start_submission 后均复读状态，只有 `submitting` 且 `submission_started_at` 存在才允许唯一一次 POST。响应丢失进入 `uncertain`，只按已知 `prompt_id` 查 history/queue，不自动重发；文档与 docstring 明确这不是端到端 exactly-once，只是 durable single-submission + reconciliation。租约/fencing 使旧执行者不能覆盖，`complete_studio_intent` 同样校验 fence 与 basis。
+
+回收与接线：只认领可证明属于本意图的输出（history identity、workflow sha、intent id、声明输出节点、单一输出、路径/type/PNG/hash/size/mime 全检），多输出或错误 slot 明确拒绝，不静默取第一张；submission/history/environment/output 原始回执私有保存到 S3 与回执表，候选写入不可变资产后进入 pending 审核，不自动质量通过。`api/main.py` 注册 `studio_connections` 与 Codex 并行的只读 `studio_execution_history` 路由；`ExecutionCreate` 增加 `expected_profile_sha256` 以匹配前端 `executionApi.ts`，并在 API 校验 profile id 与 sha 双重绑定。`scripts/run_local.py`、`scripts/studio.py` 接入 `studio-comfy` 入口；`services/backup.py` 将私有回执纳入备份/恢复清单并用 `to_regclass()` 守卫旧库。
+
+M3 收尾：`test_studio.py` 导入排序定点修正；`studio_evidence.py::_checks_from()` 不再静默丢弃畸形断言，`finalize_record()`/`_derive_result()`/`_validate_entry()` 全部 fail-closed，保留合法 `None == None`；A14 原生用例在换图子场景之外补入「关联事实修订使冻结计划 stale、合格资格失效、正式交付仍 409、冻结 plan/output_spec/review basis 不变、未产生新替换输出」的完整分支并写入同一 A14 证据断言，避免只靠换图签过。新增只编写的回归：`tests/integration/test_studio_evidence_negative.py`（畸形断言/手写 PASS/伪造 None==None/错 run 与 commit/汇总门禁/私有字段投影）、`tests/unit/test_comfy_target_policy.py`（策略一致性、无特权版本、诊断状态、指纹稳定性、模型可验证性）、`tests/unit/test_studio_comfy_protocol.py`（提交标记先于 POST、basis 漂移、响应丢失、回执失败、旧 fence、单一领取、目标/配置漂移、历史身份与多输出拒领）及 `integrations/comfyui-architect/tests/test_studio_compile.py`。
+
+核对仅标准库文本/JSON/AST 静态解析（19 个改动 Python 文件全部通过语法解析、未使用导入启发式无命中）与 git 只读 `diff --check`；未导入或运行项目入口/模块/测试/新 helper/CLI，未启动或探测端口/服务/WSL/Docker/GPU/模型/浏览器，未联网、未读凭据、未付费、未部署、未运行迁移数据库、未提交推送。**全部新增测试 NOT_RUN，本包自身无 CI 结果**：Ruff/Node/mypy/格式与 GitHub 隔离 CI、原生 DB 层单一领取/fence/RLS/迁移应用/备份恢复演练均由 Codex 审阅后统一验证；`d24e82d` 旧 CI 绿不替代本补丁结论。不宣称 M3 关口通过，真实 ComfyUI 执行、真实 V3 商品质量与逐图签认仍 NOT_RUN，不签 BIZ_CLOSED / EXECUTION_CLOSED / PROJECT_ACCEPTED 或项目完成；不改总看板与 `CODEX-STATE.json`。
+
+2026-12-02 Codex 集中集成补充（未运行新业务测试）：
+- 新增带租户鉴权、项目锁及 expected_revision 的 PUT /api/v1/studio/projects/{id}/output-spec；复用 OutputSpec 校验，实际变更才递增版本。
+- 项目输出规格与冻结计划不一致时，旧计划 stale，已有审核结果不可用于正式交付；不改写冻结计划和历史审核。
+- 事实变更回归先批准当前替换结果并断言 eligible，再验证变更后失效；修复 plan_sha256 字段读取。
+- 新增规格变更回归，覆盖冻结快照保留、审核失效、正式交付拒绝、过期 revision 和无效规格。
+- 当前所有改动 Python 文件 Ruff check 与 git diff --check 通过。未执行本地项目导入/业务测试/服务；隔离 CI、0075 原生数据库协议及真实 V3 质量仍待验证。
+
+2026-12-02 Codex 独立接手执行核心（WorkBuddy 积分用尽）：
+- 当前工作由 Codex 直接实施；额度停止按协作状态最新两阶段规则，先50%，恢复后20%。
+- 修复0075执行冻结函数跨事务缺少租户上下文、Worker状态读取权限不足；新增受栅栏约束的状态读取函数，未给Worker直接表读写权。
+- 冻结与提交按SKU/项目/意图锁顺序检查，校验输入哈希和冻结计划规格；变化后拒绝提交。
+- 过期候选按冻结规格保存历史尺寸，不继承项目新规格，也不提升为当前输出。
+- 新增原生PG角色/跨事务/租约栅栏/未知提交/事实与规格漂移/历史候选/取消回归代码，均为合成协议输入，不代表真实Comfy或商品图通过。
+- A14证据生成包含真实规格修改子场景；前端增加交付规格编辑入口；执行意图公开响应隐藏私有回执路径。
+- 本地仅使用可信Ruff进行批量格式与lint；新运行回归、前端类型与构建等待隔离CI。真实模型、V3英语十图商业质量、最终安装恢复仍未验收。

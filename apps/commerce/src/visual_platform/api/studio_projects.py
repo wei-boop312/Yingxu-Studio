@@ -9,6 +9,7 @@ from visual_platform.domain.studio.contracts import (
     FactWrite,
     PlanWrite,
     ProjectCreate,
+    ProjectSpecWrite,
     ReferenceCreate,
     SkuCreate,
     SlotScopeWrite,
@@ -237,6 +238,23 @@ async def create_project(body: ProjectCreate, request: Request, user=Depends(cur
 @router.get("/projects/{project_id}")
 async def read_project(project_id: UUID, request: Request, user=Depends(current_user)):
     async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
+        return await studio.view(conn, project_id)
+
+
+@router.put("/projects/{project_id}/output-spec")
+async def change_output_spec(
+    project_id: UUID, body: ProjectSpecWrite, request: Request, user=Depends(current_user)
+):
+    async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
+        current = await studio.project(conn, project_id, lock=True, expected=body.expected_revision)
+        output = body.output.model_dump(mode="json")
+        if output != current["output_spec"]:
+            await conn.execute(
+                "UPDATE app.studio_projects SET output_spec=$2::jsonb WHERE id=$1",
+                project_id,
+                json.dumps(output),
+            )
+            await studio.bump(conn, project_id)
         return await studio.view(conn, project_id)
 
 

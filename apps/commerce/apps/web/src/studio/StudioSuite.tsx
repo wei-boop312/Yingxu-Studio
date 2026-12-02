@@ -6,6 +6,8 @@ import {putSignedUpload} from '../upload';
 import {AppearanceUnderstanding} from '../AppearanceUnderstanding';
 import type {UnderstoodAppearance} from '../AppearanceUnderstanding';
 import type {Project,ProjectRow,Sku,Slot,Output} from './types';
+import {StudioExecutionController} from './StudioExecutionController';
+import {StudioOutputSpec} from './StudioOutputSpec';
 import './studio.css';
 
 const faceOptions=['FRONT','BACK','LEFT','RIGHT','TOP','BOTTOM','UNKNOWN'].map((value,i)=>({value,label:['正面','背面','左面','右面','顶面','底面','未知'][i]}));
@@ -49,6 +51,7 @@ export function StudioSuite({owner,products,live,onRefreshProducts}:{owner:strin
  const latest=project?.slots.map(s=>project.outputs.find(o=>o.id===s.current_output_id)).filter((o):o is Output=>Boolean(o))||[];
  const approved=latest.filter(o=>o.eligible);
  const body=project?<>
+  <StudioOutputSpec key={project.id} project={project} disabled={busy} onRefresh={()=>loadProject(project.id)}/>
   <Alert showIcon type="info" message={project.title+' · SKU '+(currentSku?.code||'')+' · '+project.marketplace+' / '+project.language} description={'已验收 '+approved.length+'/'+project.slots.length+' 张。执行、审核和正式交付分别记录；当前模式支持人工导入，真实ComfyUI连接仍待验收。'} />
   <Tabs activeKey={tab} onChange={setTab} items={[
    {key:'evidence',label:'1 商品资料',children:<div className="suite-grid">
@@ -77,11 +80,13 @@ export function StudioSuite({owner,products,live,onRefreshProducts}:{owner:strin
     {title:'计划',render:(_,s)=>s.plan_stale?<Tag color="orange">依据已变 需复核</Tag>:s.plan_id?'已冻结':'未策划'},
     {title:'操作',render:(_,s)=><Button aria-label={'策划图'+s.display_number} disabled={busy||s.readiness.status!=='ready'} onClick={()=>openPlan(s)}>策划与冻结</Button>}
    ]}/></Card>},
-   {key:'review',label:'3 制作与审核',children:<Card title="逐图制作与对照审核"><Table scroll={{x:700}} rowKey="id" pagination={false} dataSource={project.slots} columns={[
+   {key:'review',label:'3 制作与审核',children:<Space direction="vertical" style={{width:'100%'}}><Card title="逐图制作与对照审核"><Table scroll={{x:700}} rowKey="id" pagination={false} dataSource={project.slots} columns={[
     {title:'图号',dataIndex:'display_number'},{title:'目标',dataIndex:'title'},{title:'当前文件',render:(_,s)=>{const out=latest.find(o=>o.slot_id===s.id);return out?<img className="suite-thumb" alt={'图'+s.display_number+'当前结果'} src={'/api/v1/studio/outputs/'+out.id+'/preview'}/>:<span>未导入</span>}},
     {title:'审核',render:(_,s)=>{const out=latest.find(o=>o.slot_id===s.id);return out?<Tag color={out.eligible?'green':'orange'}>{out.eligible?'已通过':out.review_state==='stale'?'依据或文件已变':out.review_state==='rework'?'需返工':'待审核'}</Tag>:'—'}},
     {title:'操作',render:(_,s)=><Space><Button aria-label={'导入图'+s.display_number} disabled={busy||!s.plan_id||s.plan_stale} onClick={()=>{setOutputFile(undefined);setImportSlot(s)}}>导入制作文件</Button><Button aria-label={'审核图'+s.display_number} disabled={busy||!s.current_output_id||s.plan_stale} onClick={()=>{setReview(latest.find(o=>o.id===s.current_output_id));reviewForm.setFieldsValue({decision:'insufficient_evidence',critical:false,checks:Object.fromEntries(checks.map(([key])=>[key,'unknown'])),notes:''})}}>对照审核</Button></Space>}
-   ]}/><p>人工导入和离线样例会保留来源标记。新文件生成新版本，审核结论不会自动继承。</p></Card>},
+   ]}/><p>人工导入和离线样例会保留来源标记。新文件生成新版本，审核结论不会自动继承。</p></Card>
+    <StudioExecutionController key={owner+':'+project.id} owner={owner} project={project} readOnly={busy} onProjectRefresh={()=>loadProject(project.id)}/>
+   </Space>},
    {key:'delivery',label:'4 文件交付',children:<Space direction="vertical" style={{width:'100%'}}><Card title="选择本次交付图片" extra={<Button onClick={()=>setSelectedOutputs(approved.map(o=>o.id))}>选择已通过的当前图片</Button>}><Table scroll={{x:700}} rowKey="id" pagination={false} dataSource={latest} rowSelection={{selectedRowKeys:selectedOutputs,onChange:keys=>setSelectedOutputs(keys.map(String))}} columns={[
     {title:'图号',render:(_,o)=>project.slots.find(s=>s.id===o.slot_id)?.display_number},{title:'尺寸',render:(_,o)=>o.width+' × '+o.height},{title:'文件哈希',render:(_,o)=>o.sha256.slice(0,12)},{title:'交付资格',render:(_,o)=>o.eligible?<Tag color="green">可正式交付</Tag>:<Tag>仅草稿</Tag>},
     {title:'查看',render:(_,o)=><a href={'/api/v1/studio/outputs/'+o.id+'/download'}>下载草稿</a>}

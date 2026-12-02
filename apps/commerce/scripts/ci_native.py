@@ -14,6 +14,7 @@ import socket
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote
@@ -75,6 +76,30 @@ def main():
         PLAYWRIGHT_CHANNEL="chromium",
         REQUIRE_PRODUCTION_BUILD="1",
         CONTROLLED_FAKE_BROWSER="1",
+    )
+    # M3 evidence: opt-in public run metadata for the EXISTING test processes.
+    # The directory sits under work/ci-public/, already uploaded recursively by
+    # the native artifact step, so no workflow/glob change is needed. Local
+    # runs (this script only executes in CI) never enable the switch.
+    m3_evidence = public / "m3-evidence"
+    m3_evidence.mkdir(parents=True, exist_ok=True)
+    m3_commit = (
+        os.environ.get("GITHUB_SHA")
+        or subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    )
+    m3_started_at = datetime.now(timezone.utc).isoformat()
+    m3_fixture_hash = hashlib.sha256(
+        (ROOT / "tests/fixtures/studio/manifest.json").read_bytes()
+    ).hexdigest()
+    env.update(
+        STUDIO_M3_EVIDENCE="1",
+        STUDIO_M3_EVIDENCE_DIR=str(m3_evidence),
+        STUDIO_M3_RUN_ID=run_id,
+        STUDIO_M3_COMMIT_SHA=m3_commit,
+        STUDIO_M3_STARTED_AT=m3_started_at,
+        STUDIO_M3_FIXTURE_MANIFEST_HASH=m3_fixture_hash,
     )
     env["SSE_API_LOG"] = str(private / "api.log")
     pg_password = secrets.token_urlsafe(24)
@@ -337,6 +362,29 @@ def main():
         )
         command([sys.executable, "scripts/verify_runtime_metrics.py"], name="runtime-metrics")
         command([sys.executable, "scripts/check.py", "task", "P5-02"], name="operations-gate")
+        # End-of-run M3 summary: standard-library CLI validates every real
+        # observation record, refuses missing/failed/wrong-commit/wrong-run
+        # records and never fabricates a PASS from a green overall suite.
+        command(
+            [
+                sys.executable,
+                str(ROOT / "tests/integration/studio_evidence.py"),
+                "summarize",
+                "--dir",
+                str(m3_evidence),
+                "--commerce-root",
+                str(ROOT),
+                "--run-id",
+                run_id,
+                "--commit-sha",
+                m3_commit,
+                "--started-at",
+                m3_started_at,
+                "--fixture-hash",
+                m3_fixture_hash,
+            ],
+            name="m3-evidence-summary",
+        )
         build_manifest = {
             "commit": os.environ.get("GITHUB_SHA"),
             "files": {

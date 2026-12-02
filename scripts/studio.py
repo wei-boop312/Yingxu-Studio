@@ -7,7 +7,7 @@ import os
 import shutil
 import signal
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,7 +138,7 @@ def checks(scope, destination):
     if destination.exists():
         raise SystemExit("Report exists; preserve prior evidence and choose a new path")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).isoformat()
+    stamp = datetime.now(UTC).isoformat()
     rows = []
     env = {**os.environ, "PYTHONUTF8": "1", "PROVIDER_PROFILE": "offline"}
     commands = []
@@ -210,6 +210,7 @@ def checks(scope, destination):
                     stdout=stream,
                     stderr=subprocess.STDOUT,
                     timeout=1800,
+                    check=False,
                 )
                 code = result.returncode
             except (OSError, subprocess.TimeoutExpired) as exc:
@@ -263,7 +264,15 @@ def main():
         p = sub.add_parser(action)
         p.add_argument(
             "component",
-            choices=("api", "publisher", "worker", "web", "preview", "monitor"),
+            choices=(
+                "api",
+                "publisher",
+                "worker",
+                "studio-comfy",
+                "web",
+                "preview",
+                "monitor",
+            ),
         )
     args = parser.parse_args()
     return (

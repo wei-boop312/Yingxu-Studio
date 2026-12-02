@@ -21,10 +21,25 @@ class Settings:
     issuer: str = "visual-platform"
     audience: str = "visual-web"
     provider_profile: str = "offline"
+    # Explicit target only: no network discovery, no inferred/fabricated host
+    # identity, no bundled "installed" version. A profile is the operator-bound
+    # capability/version/model policy document (see providers.comfyui_target).
+    studio_comfy_url: str | None = None
+    studio_comfy_profile: str | None = None
+    studio_execution_confirmed: bool = False
 
     def __post_init__(self):
         if self.provider_profile not in ("offline", "bailian_live"):
             raise ValueError("unsupported_provider_profile")
+        if self.studio_comfy_url:
+            from visual_platform.providers.comfyui import local_url
+
+            # String-level validation only. This never contacts the host.
+            local_url(self.studio_comfy_url)
+        if self.studio_execution_confirmed and not (
+            self.studio_comfy_url and self.studio_comfy_profile
+        ):
+            raise ValueError("execution_confirmation_requires_explicit_target_and_profile")
         object.__setattr__(self, "origin", validate_app_origin(self.origin, self.cookie_secure))
         if self.s3_endpoint:
             validate_storage_endpoint(self.s3_endpoint)
@@ -49,4 +64,7 @@ class Settings:
             s3_secret_key=os.environ.get("S3_SECRET_KEY"),
             s3_bucket=os.environ.get("S3_BUCKET", "visual-private"),
             s3_region=os.environ.get("S3_REGION", "us-east-1"),
+            studio_comfy_url=os.environ.get("STUDIO_COMFY_URL") or None,
+            studio_comfy_profile=os.environ.get("STUDIO_COMFY_PROFILE") or None,
+            studio_execution_confirmed=os.environ.get("STUDIO_COMFY_EXECUTION_CONFIRMED") == "1",
         )

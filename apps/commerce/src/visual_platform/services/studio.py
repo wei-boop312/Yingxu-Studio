@@ -93,7 +93,11 @@ async def view(conn, identity):
         snapshot = document(item.pop("snapshot"))
         item["plan"] = snapshot
         item["plan_stale"] = bool(
-            snapshot and any(f["id"] not in current_ids for f in snapshot["facts"])
+            snapshot
+            and (
+                any(f["id"] not in current_ids for f in snapshot["facts"])
+                or snapshot["output_spec"] != data["output_spec"]
+            )
         )
         item["readiness"] = readiness(item, current_facts, refs)
         slots.append(item)
