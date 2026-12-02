@@ -144,6 +144,7 @@ class ExecutionHistoryTests(ExecutionFixture):
             "created_at",
             "updated_at",
             "can_cancel",
+            "previous_intent_id",
         }
         for item in items:
             self.assertEqual(set(item), expected_fields)

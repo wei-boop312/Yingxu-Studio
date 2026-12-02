@@ -211,6 +211,7 @@ class FakeClient:
         self.history_data = {}
         self.queue_data = {"queue_running": [], "queue_pending": []}
         self.marker_seen_at_post = None
+        self.cancellation_result = {"cancelled": True, "reason": "cancelled_pending"}
         self.pool_events_at_post = ()
 
     async def diagnose(self):
@@ -248,7 +249,7 @@ class FakeClient:
 
     async def cancel_pending(self, prompt_id):
         self.events.append("cancel_pending")
-        return {"cancelled": True, "reason": "cancelled_pending"}
+        return self.cancellation_result
 
     async def close(self):
         return None
@@ -316,6 +317,29 @@ class SubmissionOrderingTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_scoped_delete_ack_does_not_close_a_possibly_running_job(self):
+        job = build_job()
+        worker, pool, client = make_worker(job)
+        await worker.prepare(job)
+        job["cancel_requested"] = True
+        client.queue_data["queue_pending"] = [
+            [
+                1,
+                job["prompt_id"],
+                job["snapshot"]["api_prompt"],
+                {"yingxu_intent_id": job["id"]},
+            ]
+        ]
+        client.cancellation_result = {
+            "cancelled": False,
+            "request_sent": True,
+            "reason": "scoped_queue_delete_requested_outcome_unverified",
+        }
+        await worker.recover(job)
+        self.assertEqual(pool.status, "uncertain")
+        self.assertEqual(len(client.submit_calls), 1)
+        self.assertIn("cancel_pending", client.events)
+
     async def test_lost_response_is_uncertain_and_recovery_never_resubmits(self):
         job = build_job()
         worker, pool, client = make_worker(job)

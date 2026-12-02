@@ -267,6 +267,39 @@ class ExecutionProtocolTests(ExecutionFixture):
                 (self.project["id"],),
             ).fetchone()[0]
         self.assertEqual(count, 1)
+        closed = self.client.post(
+            "/api/v1/studio/executions/" + first.json()["id"] + "/cancel",
+            headers=self.write_headers(),
+        )
+        self.assertEqual(closed.status_code, 200, closed.text)
+        next_headers = {**self.write_headers(), "idempotency-key": str(uuid4())}
+        unlinked = self.client.post(endpoint, json=body, headers=next_headers)
+        self.assertEqual(unlinked.status_code, 409, unlinked.text)
+        retry = self.client.post(
+            endpoint,
+            json={**body, "previous_intent_id": first.json()["id"]},
+            headers=next_headers,
+        )
+        self.assertEqual(retry.status_code, 201, retry.text)
+        self.assertNotEqual(retry.json()["id"], first.json()["id"])
+        self.assertEqual(retry.json()["previous_intent_id"], first.json()["id"])
+
+    def test_database_rejects_a_second_active_intent_for_the_same_slot(self):
+        identity = self.create_intent()
+        with self.assertRaises(psycopg.errors.UniqueViolation) as rejected:
+            with psycopg.connect(self.owner) as connection:
+                connection.execute(
+                    """INSERT INTO app.studio_execution_intents
+                    (id,user_id,product_id,project_id,slot_id,plan_id,source_asset_version_id,
+                     target_url,prompt_id,profile_id,profile_sha256,execution_kind,request_hash,idempotency_key)
+                    SELECT %s,user_id,product_id,project_id,slot_id,plan_id,source_asset_version_id,
+                     target_url,%s,profile_id,profile_sha256,execution_kind,request_hash,%s
+                    FROM app.studio_execution_intents WHERE id=%s""",
+                    (uuid4(), uuid4(), "duplicate-active:" + str(uuid4()), identity),
+                )
+        self.assertEqual(
+            rejected.exception.diag.constraint_name, "studio_one_active_intent_per_slot"
+        )
 
     def test_selected_back_reference_is_rejected_by_front_plan(self):
         upload = self.upload(self.png())
@@ -287,3 +320,32 @@ class ExecutionProtocolTests(ExecutionFixture):
             headers={**self.write_headers(), "idempotency-key": str(uuid4())},
         )
         self.assertEqual(response.status_code, 422, response.text)
+
+    def test_manual_notes_are_append_only_and_do_not_clear_unknown_execution(self):
+        job = self.claim(self.create_intent())
+        self.advance(job, "freeze", self.snapshot(job))
+        self.advance(job, "start_submission")
+        self.advance(job, "uncertain", {"reason": "synthetic_lost_response"})
+        endpoint = "/api/v1/studio/executions/" + job["id"] + "/notes"
+        body = {"id": str(uuid4()), "note": "Synthetic operator observation; do not resubmit"}
+        first = self.client.post(endpoint, json=body, headers=self.write_headers())
+        self.assertEqual(first.status_code, 201, first.text)
+        replay = self.client.post(endpoint, json=body, headers=self.write_headers())
+        self.assertEqual(replay.status_code, 201, replay.text)
+        self.assertTrue(replay.json()["idempotent_replay"])
+        conflict = self.client.post(
+            endpoint, json={**body, "note": "Changed text"}, headers=self.write_headers()
+        )
+        self.assertEqual(conflict.status_code, 409, conflict.text)
+        listed = self.client.get(endpoint)
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(len(listed.json()["items"]), 1)
+        self.assertEqual(listed.json()["items"][0]["observed_status"], "uncertain")
+        live = self.client.get("/api/v1/studio/executions/" + job["id"])
+        self.assertEqual(live.json()["status"], "uncertain")
+        with self.assertRaises(psycopg.errors.RaiseException):
+            with psycopg.connect(self.owner) as connection:
+                connection.execute(
+                    "UPDATE app.studio_execution_notes SET note='rewritten' WHERE id=%s",
+                    (body["id"],),
+                )

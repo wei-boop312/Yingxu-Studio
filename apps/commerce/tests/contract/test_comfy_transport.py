@@ -141,7 +141,8 @@ class ComfyTransportTests(unittest.IsolatedAsyncioTestCase):
             client = LocalComfy("http://127.0.0.1:8188", httpx.MockTransport(respond))
             try:
                 result = await client.cancel_pending(own)
-                self.assertEqual(result["cancelled"], not running)
+                self.assertFalse(result["cancelled"])
+                self.assertEqual(result.get("request_sent", False), not running)
                 self.assertEqual(
                     calls,
                     [("/queue", None)]

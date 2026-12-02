@@ -186,4 +186,12 @@ class LocalComfy:
         status, _ = await self.request("POST", "/queue", json={"delete": [str(prompt_id)]})
         if status != 200:
             raise ComfyUncertain("comfy_cancel_outcome_unknown")
-        return {"cancelled": True, "reason": "scoped_queue_delete_requested"}
+        # A 200 acknowledges a scoped delete request, not an atomic proof of
+        # removal: the job can move from pending to running between the GET
+        # and POST. Keep the execution unresolved unless the host supplies a
+        # separately verified cancellation receipt.
+        return {
+            "cancelled": False,
+            "request_sent": True,
+            "reason": "scoped_queue_delete_requested_outcome_unverified",
+        }

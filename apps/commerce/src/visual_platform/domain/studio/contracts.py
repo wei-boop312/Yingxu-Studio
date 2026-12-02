@@ -128,6 +128,7 @@ class ExecutionCreate(StrictModel):
     # id: a same-id profile with different capabilities/models must be refused.
     expected_profile_sha256: str = Field(strict=True, pattern=r"^[0-9a-f]{64}$")
     confirmed_target_execution: bool = Field(strict=True)
+    previous_intent_id: UUID | None = None
 
     @model_validator(mode="after")
     def explicit_confirmation(self):
@@ -137,6 +138,11 @@ class ExecutionCreate(StrictModel):
 
 
 CheckResult = Literal["passed", "failed", "unknown", "not_applicable"]
+
+
+class ExecutionNoteWrite(StrictModel):
+    id: UUID
+    note: str = Field(strict=True, min_length=1, max_length=4000)
 
 
 class ReviewChecks(StrictModel):

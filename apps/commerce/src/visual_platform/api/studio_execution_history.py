@@ -26,7 +26,7 @@ async def execution_history(
     async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
         await studio.project(conn, project_id)
         fields = """id,project_id,slot_id,plan_id,source_asset_version_id,
-            profile_id,execution_kind,status,cancel_requested,created_at,updated_at"""
+            profile_id,execution_kind,status,cancel_requested,created_at,updated_at,previous_intent_id"""
         if before is not None:
             anchor = await conn.fetchrow(
                 "SELECT created_at,id FROM app.studio_execution_intents "

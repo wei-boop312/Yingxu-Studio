@@ -5,6 +5,7 @@
 CREATE TABLE app.studio_execution_intents (
  id uuid PRIMARY KEY, user_id uuid NOT NULL, product_id uuid NOT NULL, project_id uuid NOT NULL,
  slot_id uuid NOT NULL, plan_id uuid NOT NULL, source_asset_version_id uuid NOT NULL,
+ previous_intent_id uuid,
  target_url text NOT NULL, prompt_id uuid NOT NULL UNIQUE,
  profile_id text NOT NULL, profile_sha256 text NOT NULL CHECK(profile_sha256 ~ '^[0-9a-f]{64}$'),
  execution_kind text NOT NULL CHECK(execution_kind IN ('connection_test','image_inference')),
@@ -24,7 +25,9 @@ CREATE TABLE app.studio_execution_intents (
  UNIQUE(user_id,id), UNIQUE(user_id,project_id,slot_id,id), UNIQUE(user_id,idempotency_key),
  FOREIGN KEY(user_id,product_id,project_id) REFERENCES app.studio_projects(user_id,product_id,id),
  FOREIGN KEY(user_id,project_id,slot_id,plan_id) REFERENCES app.studio_plans(user_id,project_id,slot_id,id),
- FOREIGN KEY(user_id,product_id,source_asset_version_id) REFERENCES app.asset_versions(user_id,product_id,id)
+ FOREIGN KEY(user_id,product_id,source_asset_version_id) REFERENCES app.asset_versions(user_id,product_id,id),
+ FOREIGN KEY(user_id,project_id,slot_id,previous_intent_id)
+   REFERENCES app.studio_execution_intents(user_id,project_id,slot_id,id)
 );
 ALTER TABLE app.studio_execution_intents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app.studio_execution_intents FORCE ROW LEVEL SECURITY;
@@ -38,8 +41,27 @@ GRANT SELECT,UPDATE ON app.studio_execution_intents TO app_executor;
 CREATE INDEX studio_intent_scan ON app.studio_execution_intents(next_poll_at,created_at)
  WHERE status NOT IN ('succeeded','failed','cancelled');
 CREATE INDEX studio_intent_plan ON app.studio_execution_intents(user_id,project_id,slot_id,plan_id);
+CREATE UNIQUE INDEX studio_one_active_intent_per_slot
+ ON app.studio_execution_intents(user_id,project_id,slot_id)
+ WHERE status NOT IN ('succeeded','failed','cancelled');
 
 -- Private, immutable raw receipts. object_key is scoped to this intent/user.
+CREATE TABLE app.studio_execution_notes (
+ id uuid PRIMARY KEY, user_id uuid NOT NULL, intent_id uuid NOT NULL,
+ note text NOT NULL CHECK(length(note) BETWEEN 1 AND 4000),
+ observed_status text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+ FOREIGN KEY(user_id,intent_id) REFERENCES app.studio_execution_intents(user_id,id)
+);
+ALTER TABLE app.studio_execution_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.studio_execution_notes FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant ON app.studio_execution_notes
+ USING(user_id=NULLIF(current_setting('app.user_id',true),'')::uuid)
+ WITH CHECK(user_id=NULLIF(current_setting('app.user_id',true),'')::uuid);
+GRANT SELECT,INSERT ON app.studio_execution_notes TO app_api;
+GRANT SELECT ON app.studio_execution_notes TO app_readonly;
+CREATE TRIGGER immutable_studio BEFORE UPDATE OR DELETE ON app.studio_execution_notes
+ FOR EACH ROW EXECUTE FUNCTION app.reject_mutation();
+
 CREATE TABLE app.studio_execution_receipts (
  id uuid PRIMARY KEY, user_id uuid NOT NULL, intent_id uuid NOT NULL, kind text NOT NULL,
  bucket text NOT NULL, object_key text NOT NULL, storage_version_id text, sha256 text NOT NULL

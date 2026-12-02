@@ -406,6 +406,11 @@ class StudioComfyWorker:
                     job, "cancelled", {"reason": result["reason"], "definitive": True}
                 )
                 return
+            if result.get("request_sent"):
+                await self.advance(
+                    job, "uncertain", {"reason": result["reason"], "supplier_cost": "unknown"}
+                )
+                return
         await self.advance(
             job,
             "pending" if own else "uncertain",

@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from visual_platform.api.auth import current_user
 from visual_platform.api.studio_outputs import active_plan
 from visual_platform.db.transactions import tenant_transaction
-from visual_platform.domain.studio.contracts import ExecutionCreate, digest
+from visual_platform.domain.studio.contracts import ExecutionCreate, ExecutionNoteWrite, digest
 from visual_platform.providers.comfyui import (
     ComfyAuthenticationRequired,
     ComfyUnavailable,
@@ -128,6 +128,7 @@ def public_intent(row):
             "cancel_requested",
             "created_at",
             "updated_at",
+            "previous_intent_id",
         )
     } | {
         "result": public_result,
@@ -200,11 +201,18 @@ async def create_execution(
             if active["request_hash"] != request_hash:
                 raise HTTPException(409, "comfy_existing_execution_requires_reconciliation")
             return {**public_intent(active), "idempotent_replay": True}
+        previous = await conn.fetchval(
+            "SELECT id FROM app.studio_execution_intents WHERE slot_id=$1 "
+            "ORDER BY created_at DESC,id DESC LIMIT 1",
+            slot_id,
+        )
+        if body.previous_intent_id != previous:
+            raise HTTPException(409, "previous_execution_changed_refresh_required")
         row = await conn.fetchrow(
             """INSERT INTO app.studio_execution_intents
         (id,user_id,product_id,project_id,slot_id,plan_id,source_asset_version_id,
-         target_url,prompt_id,profile_id,profile_sha256,execution_kind,request_hash,idempotency_key)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *""",
+         target_url,prompt_id,profile_id,profile_sha256,execution_kind,request_hash,idempotency_key,previous_intent_id)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *""",
             identity,
             user["id"],
             project["product_id"],
@@ -219,6 +227,7 @@ async def create_execution(
             body.execution_kind,
             request_hash,
             idempotency_key,
+            body.previous_intent_id,
         )
         return {**public_intent(row), "idempotent_replay": False}
 
@@ -242,3 +251,56 @@ async def cancel_execution(identity: UUID, request: Request, user=Depends(curren
         ):
             raise HTTPException(404, "not_found")
         return studio.document(await conn.fetchval("SELECT app.cancel_studio_intent($1)", identity))
+
+
+@router.get("/executions/{identity}/notes")
+async def execution_notes(identity: UUID, request: Request, user=Depends(current_user)):
+    async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
+        if not await conn.fetchval(
+            "SELECT id FROM app.studio_execution_intents WHERE id=$1", identity
+        ):
+            raise HTTPException(404, "not_found")
+        rows = await conn.fetch(
+            "SELECT id,note,observed_status,created_at FROM app.studio_execution_notes "
+            "WHERE intent_id=$1 ORDER BY created_at DESC,id DESC LIMIT 100",
+            identity,
+        )
+        return {"items": [dict(row) for row in rows]}
+
+
+@router.post("/executions/{identity}/notes", status_code=201)
+async def append_execution_note(
+    identity: UUID, body: ExecutionNoteWrite, request: Request, user=Depends(current_user)
+):
+    # Append-only operator observation. It never closes an unknown submission,
+    # changes costs, grants a retry or sends a host request.
+    if not body.note.strip():
+        raise HTTPException(422, "empty_execution_note")
+    async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
+        row = await conn.fetchrow(
+            "SELECT status FROM app.studio_execution_intents WHERE id=$1", identity
+        )
+        if not row:
+            raise HTTPException(404, "not_found")
+        prior = await conn.fetchrow("SELECT * FROM app.studio_execution_notes WHERE id=$1", body.id)
+        if prior:
+            if prior["intent_id"] != identity or prior["note"] != body.note:
+                raise HTTPException(409, "idempotency_conflict")
+            return {"id": body.id, "idempotent_replay": True}
+        inserted = await conn.fetchval(
+            "INSERT INTO app.studio_execution_notes(id,user_id,intent_id,note,observed_status) "
+            "VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING RETURNING id",
+            body.id,
+            user["id"],
+            identity,
+            body.note,
+            row["status"],
+        )
+        if inserted is None:
+            prior = await conn.fetchrow(
+                "SELECT * FROM app.studio_execution_notes WHERE id=$1", body.id
+            )
+            if not prior or prior["intent_id"] != identity or prior["note"] != body.note:
+                raise HTTPException(409, "idempotency_conflict")
+            return {"id": body.id, "idempotent_replay": True}
+        return {"id": body.id, "idempotent_replay": False}

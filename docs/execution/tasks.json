@@ -865,7 +865,7 @@
       "id": "T04-02",
       "phase": "M4",
       "title": "把逐图计划编译为受约束工作流",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T04-01"
       ],
@@ -905,7 +905,7 @@
       "id": "T04-03",
       "phase": "M4",
       "title": "固定输入字节和执行环境快照",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T04-02"
       ],
@@ -939,7 +939,7 @@
       "id": "T04-04",
       "phase": "M4",
       "title": "提交执行并回收真实输出",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T04-03",
         "T01-04"
@@ -978,7 +978,7 @@
       "id": "T04-05",
       "phase": "M4",
       "title": "实现恢复对账与局部取消",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T04-04"
       ],

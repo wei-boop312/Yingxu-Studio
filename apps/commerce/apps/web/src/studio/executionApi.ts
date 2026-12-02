@@ -4,11 +4,11 @@ export type ExecutionConfig={configured:boolean;profile_id:string|null;profile_s
 export type ExecutionIntent={
  id:string;project_id:string;slot_id:string;plan_id:string;source_asset_version_id:string;
  profile_id:string;execution_kind:string;status:string;cancel_requested:boolean;
- created_at:string;updated_at:string;can_cancel:boolean;
+ created_at:string;updated_at:string;can_cancel:boolean;previous_intent_id:string|null;
 };
 export type CreatedExecutionIntent=Omit<ExecutionIntent,'source_asset_version_id'|'can_cancel'>&{idempotent_replay:boolean};
 export type InferenceRequest={
- expected_revision:number;plan_id:string;source_asset_version_id:string;
+ expected_revision:number;plan_id:string;source_asset_version_id:string;previous_intent_id:string|null;
  execution_kind:'image_inference';profile_id:string;expected_profile_sha256:string;confirmed_target_execution:true;
 };
 

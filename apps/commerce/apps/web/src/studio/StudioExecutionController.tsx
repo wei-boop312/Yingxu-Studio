@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {ApiError,errorText} from '../api';
 import type {Project,Slot} from './types';
 import {StudioExecutionPanel} from './StudioExecutionPanel';
+import {StudioExecutionNotes} from './StudioExecutionNotes';
 import {executionConnection} from './executionView';
 import {cancelExecution,createExecution,diagnoseExecution,executionConfig,executionHistory,executionIntentId,executionRequestKey} from './executionApi';
 import type {ExecutionConfig,ExecutionIntent,InferenceRequest} from './executionApi';
@@ -92,10 +93,10 @@ export function StudioExecutionController({owner,project,readOnly=false,onProjec
   const slot=project.slots.find(item=>item.id===slotId),view=slots.find(item=>item.id===slotId);
   if(readOnly||!loaded||!connection?.generationReady||!config?.profile_id||!config.profile_sha256||!slot?.plan_id||!view?.canSubmit)throw Error('当前计划或执行目标尚未就绪，请刷新并核对。');
   const source=sourceId(slot);if(!source)throw Error('请先选择冻结计划中的制作原图。');
-  const body:InferenceRequest={expected_revision:project.revision,plan_id:slot.plan_id,
+  const previous=records.find(record=>record.slot_id===slotId)?.id||null;
+  const body:InferenceRequest={expected_revision:project.revision,plan_id:slot.plan_id,previous_intent_id:previous,
    source_asset_version_id:source,execution_kind:'image_inference',profile_id:config.profile_id,
    expected_profile_sha256:config.profile_sha256,confirmed_target_execution:true};
-  const previous=records.find(record=>record.slot_id===slotId)?.id||null;
   const key=await executionRequestKey(owner,project.id,slotId,body,previous);
   const expectedId=await executionIntentId(owner,key);
   if(signal.aborted)return;
@@ -114,6 +115,7 @@ export function StudioExecutionController({owner,project,readOnly=false,onProjec
     const remaining=await updatePending(current=>Object.fromEntries(Object.entries(current).filter(([slot,id])=>slot!==slotId||id!==expectedId)));
     if(!signal.aborted){
      setPending(remaining);
+     if(cause.code==='previous_execution_changed_refresh_required')setError('制作记录已变化，请刷新记录后再开始制作。');
      if(['profile_id_not_bound_to_target','profile_sha256_not_bound_to_target','inference_execution_not_confirmed'].includes(cause.code)){
       setDiagnosis(null);diagnosedProfile.current=null;
       setError('执行配置已变化，请刷新并重新检查目标与资源后再确认制作。');
@@ -127,7 +129,7 @@ export function StudioExecutionController({owner,project,readOnly=false,onProjec
   try{await load(signal);if(!signal.aborted)await onProjectRefresh()}
   catch{if(!signal.aborted)setError('制作意图已保存，记录刷新尚未完成，请刷新核对。')}
  };
- return <StudioExecutionPanel projectId={project.id} connections={connection?[connection]:[]}
+ return <><StudioExecutionPanel projectId={project.id} connections={connection?[connection]:[]}
   selectedConnectionId={connection?.id} onSelectConnection={()=>{}}
   slots={slots} loading={loading} readOnly={readOnly||!loaded} error={error}
   resolvedSubmissionSlots={resolved} onSelectSource={(slot,id)=>setSelectedSources(current=>({...current,[slot]:id}))}
@@ -142,5 +144,5 @@ export function StudioExecutionController({owner,project,readOnly=false,onProjec
   onCancel={async(id,signal)=>{
    if(readOnly||!loaded||!records.some(record=>record.id===id&&record.can_cancel===true))throw Error('本次尝试当前不能取消，请刷新记录。');
    await cancelExecution(id,signal);await load(signal);if(!signal.aborted)await onProjectRefresh();
-  }}/>
+  }}/><StudioExecutionNotes key={project.id} records={records} readOnly={readOnly||!loaded}/></>
 }

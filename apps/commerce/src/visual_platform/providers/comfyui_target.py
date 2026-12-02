@@ -290,8 +290,11 @@ def _validate_flux2_profile(workflow, capabilities, models):
     ):
         if type(workflow[key]) is not int or not low <= workflow[key] <= high:
             raise ValueError("invalid_flux2_profile_int:" + key)
-    for key, low, high in (("cfg", 0, 100), ("reference_megapixels", 0.01, 16)):
-        if type(workflow[key]) not in (int, float) or not low <= workflow[key] <= high:
+    for key, number_low, number_high in (("cfg", 0, 100), ("reference_megapixels", 0.01, 16)):
+        if (
+            type(workflow[key]) not in (int, float)
+            or not number_low <= workflow[key] <= number_high
+        ):
             raise ValueError("invalid_flux2_profile_number:" + key)
     if workflow["prompt_source"] not in PROMPT_SOURCES:
         raise ValueError("invalid_prompt_source")
@@ -323,7 +326,7 @@ def model_choices(object_info, loader_class):
     root = node.get("input", {})
     if not isinstance(root, dict):
         return ()
-    choices = set()
+    choices: set[str] = set()
     for group in ("required", "optional"):
         spec = root.get(group, {})
         if not isinstance(spec, dict):
@@ -390,7 +393,7 @@ def classify_diagnosis(
     No request is made here. ``summary``/``object_info`` must come from an
     explicitly invoked read-only diagnosis of the configured target.
     """
-    notices = []
+    notices: list[str] = []
     server_version = None
     info_sha = None
     node_count = 0

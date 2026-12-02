@@ -1,7 +1,9 @@
 name: Yingxu offline acceptance
 on:
   push:
-    branches: [main, 'codex/**']
+    # This integration branch already has the draft PR acceptance run.
+    # Preserve push checks elsewhere without running both copies per update.
+    branches: [main, 'codex/**', '!codex/project-closure']
   pull_request:
   workflow_dispatch:
 permissions:
