@@ -39,6 +39,8 @@ jobs:
           npm install --global pnpm@11.25.0
           pnpm --dir apps/commerce/apps/web install --frozen-lockfile
       - name: Run both projects through the root entry
+        env:
+          STUDIO_VALIDATOR_EVIDENCE_DIR: ${{ github.workspace }}/work/offline-validator
         run: python scripts/studio.py check --report work/offline.json
       - name: Check formatting and both platform types
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
