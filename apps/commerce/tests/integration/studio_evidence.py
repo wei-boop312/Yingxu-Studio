@@ -256,7 +256,7 @@ def public_fields(source, *allowed):
         return {}
     result = {}
     for key in allowed:
-        if key not in source:
+        if key not in source or str(key).lower() in _PRIVATE_KEYS:
             continue
         cleaned = _sanitize_public(source[key])
         if _jsonable(cleaned):

@@ -8,6 +8,7 @@ connection-test readiness is never confused with inference readiness.
 
 import json
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from visual_platform.providers import comfyui_target as target
@@ -282,12 +283,66 @@ class DiagnosisStateTests(unittest.TestCase):
         self.assertEqual(diagnosis(arbitrary, server_version="9.9.9").state, target.READY)
 
 
+class Flux2ProfileTests(unittest.TestCase):
+    def document(self):
+        return json.loads(
+            (
+                Path(__file__).resolve().parents[4]
+                / "docs/examples/studio-comfy-flux2-profile.json"
+            ).read_text(encoding="utf-8")
+        )
+
+    def test_example_is_disabled_until_observed_version_is_explicitly_bound(self):
+        configured = parse(self.document())
+        self.assertEqual(configured.version_policy, target.UNVERIFIED)
+        self.assertFalse(
+            target.execution_enabled(SimpleNamespace(studio_execution_confirmed=True), configured)
+        )
+
+    def test_models_are_verified_in_each_loader_role(self):
+        document = self.document()
+        document.update(version_policy=target.EXACT, accepted_versions=[VERSION])
+        configured = parse(document)
+        nodes = {cls: {"input": {"required": {}}} for cls in target.FLUX2_CAPABILITIES.values()}
+        for cls, key, value in (
+            ("UNETLoader", "unet_name", configured.workflow["diffusion_model"]),
+            ("CLIPLoader", "clip_name", configured.workflow["text_encoder"]),
+            ("VAELoader", "vae_name", configured.workflow["vae"]),
+        ):
+            nodes[cls]["input"]["required"][key] = [[value]]
+        self.assertEqual(diagnosis(configured, nodes).state, target.READY)
+        nodes["CLIPLoader"]["input"]["required"]["clip_name"] = [
+            [configured.workflow["diffusion_model"]]
+        ]
+        verdict = diagnosis(configured, nodes)
+        self.assertEqual(verdict.state, target.MISSING_MODELS)
+        self.assertIn(configured.workflow["text_encoder"], verdict.missing_models)
+
+    def test_missing_role_and_invalid_sampler_parameters_are_rejected(self):
+        for field, value in (
+            ("steps", 0),
+            ("seed", True),
+            ("cfg", float("nan")),
+            ("clip_type", "stable_diffusion"),
+            ("output_node", "8"),
+        ):
+            with self.subTest(field=field):
+                document = self.document()
+                document["workflow"][field] = value
+                with self.assertRaises(ValueError):
+                    parse(document)
+        document = self.document()
+        document["required_models"].pop()
+        with self.assertRaises(ValueError):
+            parse(document)
+
+
 class ModelChoiceTests(unittest.TestCase):
     def test_only_real_object_info_yields_models(self):
         self.assertEqual(target.model_choices({}, "CheckpointLoaderSimple"), ())
         self.assertEqual(
             target.model_choices(object_info(), "CheckpointLoaderSimple"),
-            (CHECKPOINT, "other.safetensors"),
+            ("other.safetensors", CHECKPOINT),
         )
         self.assertEqual(
             target.model_choices(

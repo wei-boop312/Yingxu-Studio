@@ -69,6 +69,44 @@ WORKFLOW_REQUIRED = (
     "output_node",
 )
 PROMPT_SOURCES = ("copy_then_appearance", "appearance_only")
+FLUX2_TEMPLATE = "flux2_klein_reference"
+FLUX2_CAPABILITIES = {
+    "image_loader": "LoadImage",
+    "diffusion_loader": "UNETLoader",
+    "clip_loader": "CLIPLoader",
+    "vae_loader": "VAELoader",
+    "text_encoder": "CLIPTextEncode",
+    "image_scale": "ImageScaleToTotalPixels",
+    "image_size": "GetImageSize",
+    "vae_encode": "VAEEncode",
+    "reference_latent": "ReferenceLatent",
+    "zero_conditioning": "ConditioningZeroOut",
+    "latent": "EmptyFlux2LatentImage",
+    "scheduler": "Flux2Scheduler",
+    "noise": "RandomNoise",
+    "sampler_select": "KSamplerSelect",
+    "guider": "CFGGuider",
+    "sampler": "SamplerCustomAdvanced",
+    "vae_decode": "VAEDecode",
+    "image_saver": "SaveImage",
+}
+FLUX2_WORKFLOW_FIELDS = {
+    "template",
+    "diffusion_model",
+    "text_encoder",
+    "vae",
+    "sampler",
+    "steps",
+    "cfg",
+    "seed",
+    "prompt_source",
+    "output_node",
+    "weight_dtype",
+    "clip_type",
+    "clip_device",
+    "reference_megapixels",
+    "reference_resolution_steps",
+}
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -181,21 +219,10 @@ def parse_profile(raw, *, url):
         raise ValueError("invalid_required_models")
 
     workflow = data.get("workflow", {})
-    if not isinstance(workflow, dict) or set(workflow) != set(WORKFLOW_REQUIRED):
-        raise ValueError("invalid_workflow_profile_fields")
-    for key in ("checkpoint", "sampler", "scheduler", "negative_prompt", "output_node"):
-        if not isinstance(workflow[key], str) or not workflow[key]:
-            raise ValueError("invalid_workflow_profile_string:" + key)
-    for key in ("steps", "seed"):
-        if type(workflow[key]) is not int or workflow[key] < 0:
-            raise ValueError("invalid_workflow_profile_int:" + key)
-    for key in ("cfg", "denoise"):
-        if type(workflow[key]) not in (int, float) or not 0 <= float(workflow[key]) <= 100:
-            raise ValueError("invalid_workflow_profile_number:" + key)
-    if workflow["prompt_source"] not in PROMPT_SOURCES:
-        raise ValueError("invalid_prompt_source")
-    if workflow["checkpoint"] not in models:
-        raise ValueError("bound_checkpoint_must_be_in_required_models")
+    if isinstance(workflow, dict) and workflow.get("template") == FLUX2_TEMPLATE:
+        _validate_flux2_profile(workflow, capabilities, models)
+    else:
+        _validate_checkpoint_profile(workflow, models)
 
     binding = {
         "profile_id": profile_id,
@@ -217,6 +244,57 @@ def parse_profile(raw, *, url):
         required_models=tuple(models),
         workflow=dict(workflow),
     )
+
+
+def _validate_checkpoint_profile(workflow, models):
+    if not isinstance(workflow, dict) or set(workflow) != set(WORKFLOW_REQUIRED):
+        raise ValueError("invalid_workflow_profile_fields")
+    for key in ("checkpoint", "sampler", "scheduler", "negative_prompt", "output_node"):
+        if not isinstance(workflow[key], str) or not workflow[key]:
+            raise ValueError("invalid_workflow_profile_string:" + key)
+    for key in ("steps", "seed"):
+        if type(workflow[key]) is not int or workflow[key] < 0:
+            raise ValueError("invalid_workflow_profile_int:" + key)
+    for key in ("cfg", "denoise"):
+        if type(workflow[key]) not in (int, float) or not 0 <= float(workflow[key]) <= 100:
+            raise ValueError("invalid_workflow_profile_number:" + key)
+    if workflow["prompt_source"] not in PROMPT_SOURCES:
+        raise ValueError("invalid_prompt_source")
+    if workflow["checkpoint"] not in models:
+        raise ValueError("bound_checkpoint_must_be_in_required_models")
+
+
+def _validate_flux2_profile(workflow, capabilities, models):
+    if set(workflow) != FLUX2_WORKFLOW_FIELDS or capabilities != FLUX2_CAPABILITIES:
+        raise ValueError("invalid_flux2_profile_fields_or_capabilities")
+    for key in (
+        "diffusion_model",
+        "text_encoder",
+        "vae",
+        "sampler",
+        "weight_dtype",
+        "clip_type",
+        "clip_device",
+        "output_node",
+    ):
+        if not isinstance(workflow[key], str) or not workflow[key]:
+            raise ValueError("invalid_flux2_profile_string:" + key)
+    if set(models) != {workflow[k] for k in ("diffusion_model", "text_encoder", "vae")}:
+        raise ValueError("flux2_model_roles_must_be_bound")
+    if workflow["clip_type"] != "flux2" or workflow["output_node"] != "19":
+        raise ValueError("invalid_flux2_encoder_or_output_node")
+    for key, low, high in (
+        ("steps", 1, 4096),
+        ("seed", 0, 2**64 - 1),
+        ("reference_resolution_steps", 1, 256),
+    ):
+        if type(workflow[key]) is not int or not low <= workflow[key] <= high:
+            raise ValueError("invalid_flux2_profile_int:" + key)
+    for key, low, high in (("cfg", 0, 100), ("reference_megapixels", 0.01, 16)):
+        if type(workflow[key]) not in (int, float) or not low <= workflow[key] <= high:
+            raise ValueError("invalid_flux2_profile_number:" + key)
+    if workflow["prompt_source"] not in PROMPT_SOURCES:
+        raise ValueError("invalid_prompt_source")
 
 
 def bound_profile(settings):
@@ -255,10 +333,10 @@ def model_choices(object_info, loader_class):
                 continue
             first = definition[0]
             if isinstance(first, (list, tuple)):
-                if name in ("ckpt_name", "model_name", "unet_name", "vae_name"):
+                if name in ("ckpt_name", "model_name", "unet_name", "vae_name", "clip_name"):
                     choices.update(str(item) for item in first)
             elif isinstance(first, str) and len(definition) > 1 and isinstance(definition[1], dict):
-                if name in ("ckpt_name", "model_name", "unet_name", "vae_name"):
+                if name in ("ckpt_name", "model_name", "unet_name", "vae_name", "clip_name"):
                     choices.update(str(item) for item in definition[1].get("options", ()))
     return tuple(sorted(choices))
 
@@ -390,6 +468,17 @@ def classify_diagnosis(
 
     loader = profile.required_capabilities.get("checkpoint_loader")
     observed_models = model_choices(object_info, loader) if loader else ()
+    if profile.workflow.get("template") == FLUX2_TEMPLATE:
+        observed_models = tuple(
+            model
+            for role, key in (
+                ("diffusion_loader", "diffusion_model"),
+                ("clip_loader", "text_encoder"),
+                ("vae_loader", "vae"),
+            )
+            if (model := profile.workflow[key])
+            in model_choices(object_info, profile.required_capabilities[role])
+        )
     for model in profile.required_models:
         if model not in observed_models:
             missing_models.append(model)

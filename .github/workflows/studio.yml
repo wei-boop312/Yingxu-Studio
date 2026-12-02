@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: '24.22.1'
       - name: Install locked environments
+        id: install
         run: |
           test -f "$WORKFLOW_ARCHITECT_POSTER_FONT"
           python -m pip install uv==0.13.9
@@ -38,6 +39,7 @@ jobs:
       - name: Run both projects through the root entry
         run: python scripts/studio.py check --report work/offline.json
       - name: Check formatting and both platform types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run --project apps/commerce python apps/commerce/scripts/static_checks.py
       - name: Upload current check evidence
         if: always()

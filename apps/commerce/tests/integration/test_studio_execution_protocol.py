@@ -6,13 +6,55 @@ tests do not claim that a model produced an image or that bytes meet V3 quality.
 
 import json
 from contextlib import contextmanager
+from dataclasses import replace
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import psycopg
 from test_studio_execution_history import ExecutionFixture
 
+from visual_platform.providers.comfyui_target import bound_profile
+
 
 class ExecutionProtocolTests(ExecutionFixture):
+    def execution_request(self, extra_reference=None):
+        raw_profile = (
+            Path(__file__).resolve().parents[4] / "docs/examples/studio-comfy-flux2-profile.json"
+        ).read_text(encoding="utf-8")
+        self.client.app.state.settings = replace(
+            self.client.app.state.settings,
+            studio_comfy_url="http://127.0.0.1:9",
+            studio_comfy_profile=raw_profile,
+        )
+        profile = bound_profile(self.client.app.state.settings)
+        before = self.client.get("/api/v1/studio/projects/" + self.project["id"]).json()
+        slot = before["slots"][0]["id"]
+        plan = self.write(
+            "/projects/" + before["id"] + "/slots/" + slot + "/plans",
+            {
+                "expected_revision": before["revision"],
+                "goal": "Synthetic API intent",
+                "copy": "Synthetic",
+                "fact_version_ids": [self.fact],
+                "reference_ids": [self.reference] + ([extra_reference] if extra_reference else []),
+                "allowed_faces": ["FRONT"],
+                "route": "comfyui",
+            },
+        )
+        current = self.client.get("/api/v1/studio/projects/" + before["id"]).json()
+        return (
+            "/api/v1/studio/projects/" + before["id"] + "/slots/" + slot + "/executions",
+            {
+                "expected_revision": current["revision"],
+                "plan_id": plan["id"],
+                "source_asset_version_id": self.version,
+                "execution_kind": "connection_test",
+                "profile_id": profile.profile_id,
+                "expected_profile_sha256": profile.profile_sha256,
+                "confirmed_target_execution": True,
+            },
+        )
+
     @contextmanager
     def worker_connection(self):
         with psycopg.connect(self.owner) as connection:
@@ -204,3 +246,44 @@ class ExecutionProtocolTests(ExecutionFixture):
         self.assertEqual(cancelled.json()["status"], "cancelled")
         self.assertTrue(cancelled.json()["cancel_requested"])
         self.assertIsNone(self.claim(identity))
+
+    def test_intent_api_is_idempotent_and_pins_profile_without_contacting_target(self):
+        endpoint, body = self.execution_request()
+        headers = {**self.write_headers(), "idempotency-key": str(uuid4())}
+        first = self.client.post(endpoint, json=body, headers=headers)
+        self.assertEqual(first.status_code, 201, first.text)
+        replay = self.client.post(endpoint, json=body, headers=headers)
+        self.assertEqual(replay.status_code, 201, replay.text)
+        self.assertEqual(first.json()["id"], replay.json()["id"])
+        self.assertTrue(replay.json()["idempotent_replay"])
+        self.assertEqual(first.json()["status"], "queued")
+        mismatch = self.client.post(
+            endpoint, json={**body, "expected_profile_sha256": "0" * 64}, headers=headers
+        )
+        self.assertEqual(mismatch.status_code, 409, mismatch.text)
+        with psycopg.connect(self.owner) as connection:
+            count = connection.execute(
+                "SELECT count(*) FROM app.studio_execution_intents WHERE project_id=%s",
+                (self.project["id"],),
+            ).fetchone()[0]
+        self.assertEqual(count, 1)
+
+    def test_selected_back_reference_is_rejected_by_front_plan(self):
+        upload = self.upload(self.png())
+        back_version = self.complete(upload).json()["version_id"]
+        reference = self.write(
+            "/skus/" + self.sku + "/references",
+            {
+                "asset_version_id": back_version,
+                "role": "product",
+                "physical_face": "BACK",
+                "confirmed": True,
+            },
+        )
+        endpoint, body = self.execution_request(reference["id"])
+        response = self.client.post(
+            endpoint,
+            json={**body, "source_asset_version_id": back_version},
+            headers={**self.write_headers(), "idempotency-key": str(uuid4())},
+        )
+        self.assertEqual(response.status_code, 422, response.text)

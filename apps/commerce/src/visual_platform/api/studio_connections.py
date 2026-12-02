@@ -186,6 +186,8 @@ async def create_execution(
             r["asset_version_id"] == str(body.source_asset_version_id)
             and r["role"] == "product"
             and r["confirmed"]
+            and r["physical_face"] in slot["plan"]["allowed_faces"]
+            and r["physical_face"] != "UNKNOWN"
             for r in slot["plan"]["references"]
         ):
             raise HTTPException(422, "source_not_in_frozen_plan")

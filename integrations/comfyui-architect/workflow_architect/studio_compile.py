@@ -186,7 +186,15 @@ def _validate_binding(binding, input_name, plan):
         input_sha == binding["source_sha256"], "input_bytes_not_bound_to_source_asset"
     )
     # The source asset version must be one of the frozen, confirmed references.
-    bound = {r["asset_version_id"] for r in plan["references"]}
+    bound = {
+        r["asset_version_id"]
+        for r in plan["references"]
+        if r["role"] == "product"
+        and r["confirmed"]
+        and r["physical_face"] in plan["allowed_faces"]
+        and r["physical_face"] != "UNKNOWN"
+        and r["sha256"] == binding["source_sha256"]
+    }
     _require(
         str(binding["source_asset_version_id"]) in bound,
         "source_asset_version_not_in_frozen_plan",
@@ -483,6 +491,12 @@ def compile_execution(
             plan, object_info, input_name, intent_id, binding
         )
     if execution_kind == IMAGE_INFERENCE:
+        if getattr(profile, "workflow", {}).get("template") == "flux2_klein_reference":
+            from .studio_flux2 import compile_flux2_reference
+
+            return compile_flux2_reference(
+                plan, object_info, input_name, intent_id, profile, binding
+            )
         return compile_image_inference(
             plan, object_info, input_name, intent_id, profile, binding
         )
