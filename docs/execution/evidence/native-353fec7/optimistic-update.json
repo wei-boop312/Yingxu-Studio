@@ -1,0 +1,60 @@
+{
+  "artifact_refs": [
+    "work/ci-public/native-integration.log",
+    "work/ci-public/m2-evidence/optimistic-update.json"
+  ],
+  "assertion": {
+    "all_passed": true,
+    "checked": true,
+    "checks": [
+      {
+        "actual": 409,
+        "expected": 409,
+        "name": "stale_write_rejected",
+        "ok": true
+      },
+      {
+        "actual": "revision_conflict",
+        "expected": "revision_conflict",
+        "name": "correct_conflict_reason",
+        "ok": true
+      },
+      {
+        "actual": "c76db688-efd6-4dc7-92dd-44313979e850",
+        "expected": "c76db688-efd6-4dc7-92dd-44313979e850",
+        "name": "saved_fact_not_overwritten",
+        "ok": true
+      },
+      {
+        "actual": 2,
+        "expected": 2,
+        "name": "saved_revision_not_advanced",
+        "ok": true
+      }
+    ]
+  },
+  "case_id": "A11",
+  "commit_sha": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "coverage": "named assertions only; task and gate acceptance not inferred",
+  "environment_id": "native-pg-mq-s3",
+  "evidence_name": "optimistic-update.json",
+  "expected": "旧修订号写入被拒绝，已保存事实不被覆盖。",
+  "expected_source": "docs/execution/tasks.json T02-05; related A11",
+  "fixture_manifest_hash": "91bf48f62a7da012119fa5ae5c80c066ff3cfad8c3a61dc8ccac00802a651d1c",
+  "limitations": [
+    "Sequential stale-client write through real API; not a simultaneous multi-client stress test."
+  ],
+  "observed": {
+    "detail": "revision_conflict",
+    "retained_fact_id": "c76db688-efd6-4dc7-92dd-44313979e850",
+    "retained_revision": 2,
+    "saved_fact_id": "c76db688-efd6-4dc7-92dd-44313979e850",
+    "stale_write_status": 409
+  },
+  "related_case_ids": [],
+  "result": "PASS",
+  "run_id": "a2ab9653d8164fc4b8fb63f340bc3d2b",
+  "started_at": "2026-12-02T16:31:50.767755+00:00",
+  "task_id": "T02-05",
+  "verification_level": "L3"
+}

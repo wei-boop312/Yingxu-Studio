@@ -1,0 +1,48 @@
+{
+  "artifact_refs": [
+    "work/ci-public/native-integration.log",
+    "work/ci-public/m2-evidence/market-language-contracts.json"
+  ],
+  "assertion": {
+    "all_passed": true,
+    "checked": true,
+    "checks": [
+      {
+        "actual": [
+          "DE",
+          "de",
+          "GALLERY"
+        ],
+        "expected": [
+          "DE",
+          "de",
+          "GALLERY"
+        ],
+        "name": "explicit_market_preserved",
+        "ok": true
+      }
+    ]
+  },
+  "case_id": "A10",
+  "commit_sha": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "coverage": "named assertions only; task and gate acceptance not inferred",
+  "environment_id": "native-pg-mq-s3",
+  "evidence_name": "market-language-contracts.json",
+  "expected": "明确选择用途、国家和语言；不自动强置US/RU/MAIN。",
+  "expected_source": "docs/execution/tasks.json T02-04; related A10",
+  "fixture_manifest_hash": "91bf48f62a7da012119fa5ae5c80c066ff3cfad8c3a61dc8ccac00802a651d1c",
+  "limitations": [
+    "One explicit non-US market combination; other combinations and platform compliance require separate evidence."
+  ],
+  "observed": {
+    "image_use": "GALLERY",
+    "language": "de",
+    "marketplace": "DE"
+  },
+  "related_case_ids": [],
+  "result": "PASS",
+  "run_id": "a2ab9653d8164fc4b8fb63f340bc3d2b",
+  "started_at": "2026-12-02T16:31:50.767755+00:00",
+  "task_id": "T02-04",
+  "verification_level": "L3"
+}

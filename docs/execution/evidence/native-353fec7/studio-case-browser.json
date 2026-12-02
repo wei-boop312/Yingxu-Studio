@@ -1,0 +1,11 @@
+{
+  "scope": "native-app-and-browser-with-synthetic-product-and-manually-entered-synthetic-marketing-counts",
+  "commit_sha": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "case_id": "60eca76d-9418-5220-b5c5-50ee64ce9226",
+  "reused_project_id": "3c8e3e6d-40b3-5feb-991c-fd2a1f6c9c90",
+  "observed_reused_slots": 10,
+  "observed_reused_outputs": 0,
+  "observed_reused_deliveries": 0,
+  "real_model_execution": false,
+  "real_marketing_data": false
+}
