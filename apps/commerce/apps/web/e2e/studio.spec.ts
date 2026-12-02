@@ -136,7 +136,12 @@ const choose=async(name:string,text:string)=>{
  expect(verification).toContain('8 exact reviewed files');
  stage('partial_zip_verification',{stdout:verification.trim()},verification.includes('8 exact reviewed files'));
  await page.screenshot({path:path.join(evidence,'browser-studio-partial-delivery.png'),fullPage:true});
- await page.getByRole('button',{name:'保存方案案例'}).click();await expect(page.getByText('案例已保存，未继承到其他SKU',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'保存方案案例',exact:true}).click();
+ const partialCaseDialog=page.getByRole('dialog',{name:'保存方案案例',exact:true});
+ await partialCaseDialog.getByLabel('经验、失败原因与修改结果').fill('Synthetic partial delivery: eight reviewed images; two slots still need evidence.');
+ await partialCaseDialog.getByRole('button',{name:'确认保存案例',exact:true}).click();
+ await expect(partialCaseDialog).not.toBeVisible();
+ await expect(page.getByText('案例及来源记录已保存',{exact:true})).toBeVisible();
  await page.reload();await expect(page.getByRole('heading',{name:'套图项目',exact:true})).toBeVisible();
  await page.getByRole('tab',{name:'4 文件交付'}).click();await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
  const reloadHeadingVisible=await page.getByRole('heading',{name:'套图项目',exact:true}).isVisible();

@@ -2,6 +2,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID, uuid4
 from zipfile import ZipFile
@@ -14,6 +15,32 @@ from test_assets import AssetFixture
 
 class StudioTests(AssetFixture):
     M3_NATIVE_LOG = "work/ci-public/native-integration.log"
+
+    def contract_record(self, name, case_id, task_id, expected, observed, assertions, limitations):
+        """Capture a bounded M2 observation, without declaring a whole gate passed."""
+        if not studio_evidence.enabled():
+            return
+        context = studio_evidence.run_context()
+        directory = Path(context["dir"]).parent / "m2-evidence"
+        spec = {
+            "case_id": case_id,
+            "task_id": task_id,
+            "verification_level": "L3",
+            "environment_id": studio_evidence.NATIVE_ENVIRONMENT,
+            "expected": expected,
+            "expected_source": "docs/execution/tasks.json " + task_id + "; related " + case_id,
+        }
+        entry = studio_evidence.finalize_record(
+            spec,
+            name,
+            context,
+            observed=studio_evidence.public_fields(observed, *observed),
+            assertions=assertions,
+            artifact_refs=[self.M3_NATIVE_LOG, "work/ci-public/m2-evidence/" + name],
+            limitations=limitations,
+        )
+        entry["coverage"] = "named assertions only; task and gate acceptance not inferred"
+        studio_evidence.write_json_atomic(directory / name, entry)
 
     def m3_record(
         self, name, *, observed, assertions, related_case_ids=None, limitations=None, extra_refs=()
@@ -300,12 +327,63 @@ class StudioTests(AssetFixture):
             (self.project["marketplace"], self.project["language"], self.project["image_use"]),
             ("DE", "de", "GALLERY"),
         )
-        self.assertEqual(self.plan(8).status_code, 409)
-        self.assertEqual(self.plan(9).status_code, 409)
-        self.assertEqual(self.plan().status_code, 201)
+        dimension_plan, package_plan, ready_plan = self.plan(8), self.plan(9), self.plan()
+        self.assertEqual(dimension_plan.status_code, 409)
+        self.assertEqual(package_plan.status_code, 409)
+        self.assertEqual(ready_plan.status_code, 201)
+        readiness = [s["readiness"] for s in self.project["slots"]]
+        observed = {
+            "readiness": readiness,
+            "marketplace": self.project["marketplace"],
+            "language": self.project["language"],
+            "image_use": self.project["image_use"],
+            "plan_statuses": [
+                dimension_plan.status_code,
+                package_plan.status_code,
+                ready_plan.status_code,
+            ],
+        }
+        self.contract_record(
+            "readiness-reasons.json",
+            "A08",
+            "T02-04",
+            "09/10缺证据时不可策划，01—08可继续；保存实际待补原因。",
+            observed,
+            [
+                {
+                    "name": "per_slot_readiness",
+                    "actual": [r["status"] for r in readiness],
+                    "expected": ["ready"] * 8 + ["missing"] * 2,
+                },
+                {
+                    "name": "plan_gates",
+                    "actual": observed["plan_statuses"],
+                    "expected": [409, 409, 201],
+                },
+            ],
+            ["Synthetic product; does not establish V3 evidence completeness or image quality."],
+        )
+        self.contract_record(
+            "market-language-contracts.json",
+            "A10",
+            "T02-04",
+            "明确选择用途、国家和语言；不自动强置US/RU/MAIN。",
+            {key: observed[key] for key in ("marketplace", "language", "image_use")},
+            [
+                {
+                    "name": "explicit_market_preserved",
+                    "actual": [observed[key] for key in ("marketplace", "language", "image_use")],
+                    "expected": ["DE", "de", "GALLERY"],
+                }
+            ],
+            [
+                "One explicit non-US market combination; other combinations and platform compliance require separate evidence."
+            ],
+        )
 
     def test_unknown_face_and_cross_sku_plan_are_rejected(self):
-        self.assertEqual(self.plan(allowed_faces=["BOTTOM"]).status_code, 422)
+        unknown_face = self.plan(allowed_faces=["BOTTOM"])
+        self.assertEqual(unknown_face.status_code, 422)
         other = self.write(
             "/skus", dict(product_id=self.product, code="B", name="Synthetic B")
         ).json()["id"]
@@ -315,7 +393,8 @@ class StudioTests(AssetFixture):
                 asset_version_id=self.version, role="product", physical_face="FRONT", confirmed=True
             ),
         ).json()["id"]
-        self.assertEqual(self.plan(reference_ids=[foreign]).status_code, 422)
+        cross_sku = self.plan(reference_ids=[foreign])
+        self.assertEqual(cross_sku.status_code, 422)
         with psycopg.connect(self.owner) as conn:
             conn.execute("SET SESSION AUTHORIZATION app_api")
             conn.execute("SELECT set_config('app.user_id',%s,true)", (str(self.user),))
@@ -324,6 +403,31 @@ class StudioTests(AssetFixture):
                     "INSERT INTO app.studio_fact_sources VALUES(%s,%s,%s,%s)",
                     (self.user, UUID(self.sku), UUID(self.fact), UUID(foreign)),
                 )
+        self.contract_record(
+            "unknown-face-cases.json",
+            "A08",
+            "T02-03",
+            "未确认的底面不能进入允许角度；不可借用其他SKU参考。",
+            {
+                "unknown_face_plan_status": unknown_face.status_code,
+                "cross_sku_plan_status": cross_sku.status_code,
+            },
+            [
+                {
+                    "name": "unseen_bottom_rejected",
+                    "actual": unknown_face.status_code,
+                    "expected": 422,
+                },
+                {
+                    "name": "foreign_reference_rejected",
+                    "actual": cross_sku.status_code,
+                    "expected": 422,
+                },
+            ],
+            [
+                "No real V3 inference. Conflicting dimensions and unevidenced accessories require separate observations."
+            ],
+        )
 
     def test_fact_revision_marks_only_dependent_slots_and_keeps_history(self):
         first = self.plan().json()
@@ -348,25 +452,141 @@ class StudioTests(AssetFixture):
         self.assertFalse(view["slots"][1]["plan_stale"])
         self.assertEqual(view["slots"][0]["plan"]["facts"][0]["id"], self.fact)
         self.assertEqual(view["slots"][0]["plan_id"], first["id"])
+        observed = {
+            "impacted_slot_ids": [r["slot_id"] for r in result.json()["impacted_slots"]],
+            "dependent_slot_id": self.project["slots"][0]["id"],
+            "dependent_stale": view["slots"][0]["plan_stale"],
+            "unrelated_stale": view["slots"][1]["plan_stale"],
+            "frozen_fact_id": view["slots"][0]["plan"]["facts"][0]["id"],
+            "original_fact_id": self.fact,
+            "retained_plan_id": view["slots"][0]["plan_id"],
+            "original_plan_id": first["id"],
+        }
+        checks = [
+            {
+                "name": "only_dependent_slot_impacted",
+                "actual": observed["impacted_slot_ids"],
+                "expected": [observed["dependent_slot_id"]],
+            },
+            {"name": "dependent_stale", "actual": observed["dependent_stale"], "expected": True},
+            {
+                "name": "unrelated_unchanged",
+                "actual": observed["unrelated_stale"],
+                "expected": False,
+            },
+            {
+                "name": "frozen_fact_retained",
+                "actual": observed["frozen_fact_id"],
+                "expected": observed["original_fact_id"],
+            },
+            {
+                "name": "frozen_plan_retained",
+                "actual": observed["retained_plan_id"],
+                "expected": observed["original_plan_id"],
+            },
+        ]
+        for name in ("revision-impact.json", "snapshot-reconstruction.json"):
+            self.contract_record(
+                name,
+                "A11",
+                "T02-05",
+                "修改一项事实，只标记相关图号待复核，旧快照可重建。",
+                observed,
+                checks,
+                [
+                    "Appearance fact revision only; dimensions/interfaces and optimistic-write conflicts require separate observations."
+                ],
+            )
+        stale_write = self.write(
+            "/skus/" + self.sku + "/facts",
+            dict(
+                fact_key="appearance",
+                expected_revision=1,
+                label="外观",
+                value="Stale client must not overwrite revision two",
+                status="confirmed",
+                reference_ids=[self.ref],
+            ),
+        )
+        self.assertEqual(stale_write.status_code, 409, stale_write.text)
+        self.assertEqual(stale_write.json()["detail"], "revision_conflict")
+        retained = next(f for f in self.project_view()["facts"] if f["fact_key"] == "appearance")
+        self.assertEqual(retained["id"], result.json()["id"])
+        self.assertEqual(retained["revision"], result.json()["revision"])
+        self.contract_record(
+            "optimistic-update.json",
+            "A11",
+            "T02-05",
+            "旧修订号写入被拒绝，已保存事实不被覆盖。",
+            {
+                "stale_write_status": stale_write.status_code,
+                "detail": stale_write.json()["detail"],
+                "retained_fact_id": retained["id"],
+                "saved_fact_id": result.json()["id"],
+                "retained_revision": retained["revision"],
+            },
+            [
+                {
+                    "name": "stale_write_rejected",
+                    "actual": stale_write.status_code,
+                    "expected": 409,
+                },
+                {
+                    "name": "correct_conflict_reason",
+                    "actual": stale_write.json()["detail"],
+                    "expected": "revision_conflict",
+                },
+                {
+                    "name": "saved_fact_not_overwritten",
+                    "actual": retained["id"],
+                    "expected": result.json()["id"],
+                },
+                {
+                    "name": "saved_revision_not_advanced",
+                    "actual": retained["revision"],
+                    "expected": result.json()["revision"],
+                },
+            ],
+            [
+                "Sequential stale-client write through real API; not a simultaneous multi-client stress test."
+            ],
+        )
 
     def test_other_user_cannot_read_project_or_sku(self):
         with psycopg.connect(self.owner) as conn:
             conn.execute("SET SESSION AUTHORIZATION app_api")
             conn.execute("SELECT set_config('app.user_id',%s,true)", (str(uuid4()),))
-            self.assertEqual(
-                conn.execute(
-                    "SELECT count(*) FROM app.studio_projects WHERE id=%s",
-                    (UUID(self.project["id"]),),
-                ).fetchone()[0],
-                0,
-            )
+            role = conn.execute("SELECT current_user").fetchone()[0]
+            project_count = conn.execute(
+                "SELECT count(*) FROM app.studio_projects WHERE id=%s",
+                (UUID(self.project["id"]),),
+            ).fetchone()[0]
+            sku_count = conn.execute(
+                "SELECT count(*) FROM app.studio_skus WHERE id=%s", (UUID(self.sku),)
+            ).fetchone()[0]
+            self.assertEqual(role, "app_api")
+            self.assertEqual(project_count, 0)
+            self.assertEqual(sku_count, 0)
 
-            self.assertEqual(
-                conn.execute(
-                    "SELECT count(*) FROM app.studio_skus WHERE id=%s", (UUID(self.sku),)
-                ).fetchone()[0],
-                0,
-            )
+        self.contract_record(
+            "ownership-rls.json",
+            "A06",
+            "T02-01",
+            "使用实际非owner角色，跨用户读取项目和SKU被RLS隐藏。",
+            {
+                "database_role": role,
+                "foreign_project_rows": project_count,
+                "foreign_sku_rows": sku_count,
+            },
+            [
+                {"name": "non_owner_role", "actual": role, "expected": "app_api"},
+                {"name": "foreign_project_hidden", "actual": project_count, "expected": 0},
+                {"name": "foreign_sku_hidden", "actual": sku_count, "expected": 0},
+            ],
+            [
+                "Direct SELECT RLS coverage only; write-role and relation constraints remain separate requirements."
+            ],
+        )
 
     def test_manual_import_pending_review_and_critical_defect_blocks_formal(self):
         imported = self.import_output()
