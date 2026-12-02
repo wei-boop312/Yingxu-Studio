@@ -62,9 +62,14 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
     def node(cls, **inputs):
         return {"class_type": cls, "inputs": inputs}
 
-    # As in the pinned official single-reference graph, scheduler/empty latent
-    # use the scaled reference dimensions; final delivery conversion enforces
-    # the frozen output spec. No extra image/face/style input is introduced.
+    # Reference encoding follows the pinned single-reference graph. Sampling
+    # dimensions come from the FROZEN output spec, not the conditioning image.
+    # Flux2 requires a 16px latent grid; disclose any small upward rounding and
+    # retain exact final delivery dimensions in candidate registration.
+    sampling = {
+        key: ((frozen["output_spec"][key] + 15) // 16) * 16
+        for key in ("width", "height")
+    }
     prompt = {
         "1": node("LoadImage", image=input_name),
         "2": node(
@@ -92,12 +97,8 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
         "9": node("VAEEncode", pixels=["5", 0], vae=["4", 0]),
         "10": node("ReferenceLatent", conditioning=["7", 0], latent=["9", 0]),
         "11": node("ReferenceLatent", conditioning=["8", 0], latent=["9", 0]),
-        "12": node(
-            "EmptyFlux2LatentImage", width=["6", 0], height=["6", 1], batch_size=1
-        ),
-        "13": node(
-            "Flux2Scheduler", steps=workflow["steps"], width=["6", 0], height=["6", 1]
-        ),
+        "12": node("EmptyFlux2LatentImage", **sampling, batch_size=1),
+        "13": node("Flux2Scheduler", steps=workflow["steps"], **sampling),
         "14": node("RandomNoise", noise_seed=workflow["seed"]),
         "15": node("KSamplerSelect", sampler_name=workflow["sampler"]),
         "16": node(
@@ -133,7 +134,9 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
         "workflow_sha256": workflow_sha,
         "model_bindings": model_bindings,
         "model_byte_identity": "unverified_name_only_no_download",
-        "output_spec_enforced_at": "candidate_registration",
+        "sampling_dimensions": sampling,
+        "sampling_dimension_policy": "frozen-output-spec-rounded-up-to-16px-grid",
+        "output_spec_enforced_at": "inference_dimensions_and_candidate_registration",
         "platform_rule_status": "unverified_manual_review_required",
     }
     return {
@@ -158,6 +161,8 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
         "output_node_id": output_node,
         "model_bindings": model_bindings,
         "model_byte_identity": "unverified_name_only_no_download",
+        "sampling_dimensions": sampling,
+        "sampling_dimension_policy": "frozen-output-spec-rounded-up-to-16px-grid",
         "notice": "Compiled, not executed. Flux2 single-reference inference requires live target capability/version checks, model license approval and manual V3 quality review.",
         "validation": validation,
     }

@@ -165,6 +165,27 @@ class Flux2CompilerTests(unittest.TestCase):
         self.assertEqual(result["model_bindings"]["text_encoder"], "text.safetensors")
         self.assertFalse(result["connection_only"])
 
+    def test_sampling_dimensions_follow_frozen_output_not_reference_megapixels(self):
+        for width, height, expected in (
+            (768, 768, {"width": 768, "height": 768}),
+            (1600, 900, {"width": 1600, "height": 912}),
+        ):
+            with self.subTest(width=width, height=height):
+                self.plan["output_spec"].update(width=width, height=height)
+                result = self.compile()
+                self.assertEqual(result["sampling_dimensions"], expected)
+                self.assertEqual(result["basis"]["sampling_dimensions"], expected)
+                for node in ("12", "13"):
+                    self.assertEqual(
+                        result["api_prompt"][node]["inputs"]["width"], expected["width"]
+                    )
+                    self.assertEqual(
+                        result["api_prompt"][node]["inputs"]["height"],
+                        expected["height"],
+                    )
+                self.assertEqual(result["basis"]["output_spec"]["height"], height)
+                self.assertEqual(result["api_prompt"]["5"]["inputs"]["megapixels"], 1.0)
+
     def test_missing_or_wrong_role_models_refuse_compilation(self):
         self.nodes["CLIPLoader"]["input"]["required"]["clip_name"] = _combo(
             ["diffusion.safetensors"]
