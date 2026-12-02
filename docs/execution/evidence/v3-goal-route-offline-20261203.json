@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "scope": "Pure compilation and profile policy; no new intent or host POST",
+  "base_commit": "26120aa2c05f6742bf9711836db3d3f6fea47143",
+  "working_tree_changes": true,
+  "tests": {
+    "flux2_compile": 9,
+    "checkpoint_compile": 8,
+    "target_policy": 22,
+    "business_compiler_bridge": 1
+  },
+  "log_sha256": {
+    "goal-compiler.log": "1e5023a8a94e982b23985a2ee2dc4eb8f048becad34f63743a41ddcee7360651",
+    "goal-checkpoint.log": "decb609ccb72c6c0afba61dd87a35251b34c9744582a26e1cc4317436f85d13e",
+    "goal-policy-final.log": "c3214d0af9b64724a02bc42e50746fabfda89564fac047353d404939eadbf321",
+    "goal-bridge.log": "f25e619ee5e11c89ebf05d8c892bf6e27f1518cc1937342e4238d581bf6f445a"
+  },
+  "new_prompt_source": "goal_then_appearance",
+  "old_modes_preserved": true,
+  "quality_approved": false,
+  "generation_posts": 0,
+  "execution_enabled": false,
+  "gates_signed": []
+}

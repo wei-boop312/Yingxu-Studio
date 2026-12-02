@@ -17,6 +17,7 @@ from .studio_compile import (
     _validate_binding,
     _validate_frozen_plan,
     canonical_digest,
+    goal_appearance_instruction,
 )
 
 
@@ -53,6 +54,8 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
         instruction = " | ".join(
             part for part in (str(frozen["copy"]).strip(), instruction) if part
         )
+    elif workflow["prompt_source"] == "goal_then_appearance":
+        instruction = goal_appearance_instruction(frozen)
     else:
         _require(
             workflow["prompt_source"] == "appearance_only", "invalid_prompt_source"
@@ -157,6 +160,7 @@ def compile_flux2_reference(plan, object_info, input_name, intent_id, profile, b
             "VAEDecode",
         ],
         "appearance_instruction_applied": True,
+        "goal_instruction_applied": workflow["prompt_source"] == "goal_then_appearance",
         "copy_instruction_applied": workflow["prompt_source"] == "copy_then_appearance",
         "output_node_id": output_node,
         "model_bindings": model_bindings,

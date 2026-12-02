@@ -75,6 +75,14 @@ def diagnosis(profile, info=None, **changes):
 
 
 class ParseProfileTests(unittest.TestCase):
+    def test_goal_route_is_explicit_and_changes_profile_identity(self):
+        document = profile_doc()
+        original = parse(document)
+        document["workflow"]["prompt_source"] = "goal_then_appearance"
+        updated = parse(document)
+        self.assertNotEqual(original.profile_sha256, updated.profile_sha256)
+        self.assertEqual(updated.workflow["prompt_source"], "goal_then_appearance")
+
     def test_valid_profile_and_recomputed_hash(self):
         profile = parse(profile_doc())
         self.assertEqual(profile.profile_id, "v3-inference-1")

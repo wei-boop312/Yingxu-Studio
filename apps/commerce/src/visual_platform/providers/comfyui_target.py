@@ -69,7 +69,7 @@ WORKFLOW_REQUIRED = (
     "prompt_source",
     "output_node",
 )
-PROMPT_SOURCES = ("copy_then_appearance", "appearance_only")
+PROMPT_SOURCES = ("copy_then_appearance", "appearance_only", "goal_then_appearance")
 FLUX2_TEMPLATE = "flux2_klein_reference"
 FLUX2_CAPABILITIES = {
     "image_loader": "LoadImage",

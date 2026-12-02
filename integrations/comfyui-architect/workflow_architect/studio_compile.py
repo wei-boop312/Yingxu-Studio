@@ -62,6 +62,24 @@ def _require(condition, code):
         raise ValueError(code)
 
 
+def goal_appearance_instruction(frozen):
+    """Only frozen production intent and evidence; never promote copy to fact."""
+    goal = str(frozen["goal"]).strip()
+    appearance = str(frozen["appearance_description"]).strip()
+    _require(bool(goal) and bool(appearance), "confirmed_goal_and_appearance_required")
+    return "\n".join(
+        (
+            "Production goal: " + goal,
+            "Confirmed product appearance: " + appearance,
+            "Allowed visible product faces: " + ", ".join(frozen["allowed_faces"]),
+            (
+                "Preserve the reference product silhouette, proportions, parts and printed markings. "
+                "Do not invent unseen faces, extra parts, packaging or printed text."
+            ),
+        )
+    )
+
+
 def _validate_frozen_plan(plan, intent_id, input_name):
     """Bind and validate the immutable evidence a compiled workflow rests on."""
     _require(isinstance(plan, dict), "frozen_evidence_plan_required")
@@ -405,6 +423,8 @@ def compile_image_inference(plan, object_info, input_name, intent_id, profile, b
         )
     elif workflow["prompt_source"] == "appearance_only":
         instruction = str(frozen["appearance_description"]).strip()
+    elif workflow["prompt_source"] == "goal_then_appearance":
+        instruction = goal_appearance_instruction(frozen)
     else:
         raise ValueError("unsupported_prompt_source")
     _require(bool(instruction), "confirmed_appearance_instruction_required")
@@ -500,6 +520,7 @@ def compile_image_inference(plan, object_info, input_name, intent_id, profile, b
             if c in {n["class_type"] for n in prompt.values()}
         ],
         "appearance_instruction_applied": True,
+        "goal_instruction_applied": workflow["prompt_source"] == "goal_then_appearance",
         "copy_instruction_applied": workflow["prompt_source"] == "copy_then_appearance",
         "output_node_id": output_node_id,
         "model_bindings": {"ckpt_name": checkpoint},

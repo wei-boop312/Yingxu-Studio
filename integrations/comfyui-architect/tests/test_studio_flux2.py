@@ -186,6 +186,25 @@ class Flux2CompilerTests(unittest.TestCase):
                 self.assertEqual(result["basis"]["output_spec"]["height"], height)
                 self.assertEqual(result["api_prompt"]["5"]["inputs"]["megapixels"], 1.0)
 
+    def test_explicit_goal_route_uses_frozen_goal_and_excludes_marketing_copy(self):
+        self.profile.workflow["prompt_source"] = "goal_then_appearance"
+        self.plan["goal"] = "One top-view product on a plain white background."
+        self.plan["copy"] = "UNVERIFIED MARKETING CLAIM"
+        result = self.compile()
+        text = result["api_prompt"]["7"]["inputs"]["text"]
+        self.assertIn(self.plan["goal"], text)
+        self.assertIn(self.plan["appearance_description"], text)
+        self.assertIn(", ".join(self.plan["allowed_faces"]), text)
+        self.assertNotIn(self.plan["copy"], text)
+        self.assertTrue(result["goal_instruction_applied"])
+        self.assertFalse(result["copy_instruction_applied"])
+        first_hash = result["workflow_sha256"]
+        self.plan["goal"] = "Different operator-approved production goal."
+        self.assertNotEqual(self.compile()["workflow_sha256"], first_hash)
+        self.plan["goal"] = "  "
+        with self.assertRaisesRegex(ValueError, "confirmed_goal_and_appearance_required"):
+            self.compile()
+
     def test_missing_or_wrong_role_models_refuse_compilation(self):
         self.nodes["CLIPLoader"]["input"]["required"]["clip_name"] = _combo(
             ["diffusion.safetensors"]

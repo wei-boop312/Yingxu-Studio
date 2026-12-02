@@ -232,6 +232,23 @@ class ConnectionTestScope(unittest.TestCase):
 
 
 class InferenceCompile(unittest.TestCase):
+    def test_goal_route_reaches_checkpoint_encoder_without_marketing_copy(self):
+        intent = uuid4()
+        plan = frozen_plan()
+        sha = plan["references"][0]["sha256"]
+        name = input_name(intent, sha)
+        configured = profile()
+        configured.workflow["prompt_source"] = "goal_then_appearance"
+        plan["copy"] = "UNVERIFIED CLAIM"
+        compiled = compile_image_inference(
+            plan, object_info(name), name, intent, configured, binding(plan, sha)
+        )
+        text = compiled["api_prompt"]["3"]["inputs"]["text"]
+        self.assertIn(plan["goal"], text)
+        self.assertNotIn(plan["copy"], text)
+        self.assertTrue(compiled["goal_instruction_applied"])
+        self.assertFalse(compiled["copy_instruction_applied"])
+
     def _compile(self):
         intent = uuid4()
         sha = hashlib.sha256(b"source").hexdigest()
