@@ -14,7 +14,7 @@ from test_studio_compile import (
     object_info,
     profile,
 )
-from workflow_architect.studio_compile import compile_execution
+from workflow_architect.studio_compile import canonical_digest, compile_execution
 
 
 def flux_profile():
@@ -168,6 +168,29 @@ class Flux2CompilerTests(unittest.TestCase):
             ["diffusion.safetensors"]
         )
         with self.assertRaisesRegex(ValueError, "flux2_target_choice_missing"):
+            self.compile()
+
+    def test_declared_image_upload_accepts_bound_subfolder_without_mutating_catalog(
+        self,
+    ):
+        self.nodes["LoadImage"]["input"]["required"]["image"] = [
+            ["unrelated-root-image.png"],
+            {"image_upload": True},
+        ]
+        observed_sha = canonical_digest(self.nodes)
+        result = self.compile()
+        self.assertEqual(result["validation"]["bound_upload_input_nodes"], ["1"])
+        self.assertEqual(
+            result["validation"]["observed_object_info_sha256"], observed_sha
+        )
+        self.assertEqual(canonical_digest(self.nodes), observed_sha)
+        self.nodes["LoadImage"]["input"]["required"]["image"][1]["image_upload"] = False
+        with self.assertRaises(ValueError):
+            self.compile()
+
+    def test_upload_path_cannot_borrow_a_different_intent_namespace(self):
+        self.name = input_name(uuid4(), self.sha)
+        with self.assertRaisesRegex(ValueError, "input_namespace_not_bound_to_intent"):
             self.compile()
 
     def test_missing_node_and_invalid_numeric_profile_are_rejected(self):

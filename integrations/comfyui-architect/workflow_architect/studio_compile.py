@@ -27,6 +27,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from uuid import UUID
 
 from .registry import CapabilityRegistry
@@ -71,6 +72,10 @@ def _validate_frozen_plan(plan, intent_id, input_name):
     _require(
         isinstance(input_name, str) and _CONTENT_ADDRESSED.fullmatch(input_name),
         "content_addressed_input_required",
+    )
+    _require(
+        input_name.split("/")[1] == str(intent_id),
+        "input_namespace_not_bound_to_intent",
     )
     _require(plan.get("route") == "comfyui", "comfy_plan_required")
 
@@ -215,7 +220,40 @@ def _validate_binding(binding, input_name, plan):
 def _compiled_validation(prompt, object_info):
     """Validate via the architect's real capability registry + validator."""
     _require(isinstance(object_info, dict) and object_info, "object_info_required")
-    registry = CapabilityRegistry().refresh(object_info)
+    validation_info = object_info
+    bound_uploads = []
+    # ComfyUI LoadImage validates uploaded paths via VALIDATE_INPUTS; its
+    # image_upload picker lists only root files, not owned upload subfolders.
+    # Augment only that declared upload input for this already bound path.
+    # Never mutate the observed catalog or relax other enum/node constraints.
+    for node_id, node in prompt.items():
+        if node.get("class_type") != "LoadImage":
+            continue
+        image = node.get("inputs", {}).get("image")
+        definition = (
+            object_info.get("LoadImage", {})
+            .get("input", {})
+            .get("required", {})
+            .get("image")
+        )
+        if (
+            isinstance(image, str)
+            and _CONTENT_ADDRESSED.fullmatch(image)
+            and isinstance(definition, (list, tuple))
+            and len(definition) > 1
+            and isinstance(definition[0], (list, tuple))
+            and isinstance(definition[1], dict)
+            and definition[1].get("image_upload") is True
+            and image not in definition[0]
+        ):
+            if validation_info is object_info:
+                validation_info = deepcopy(object_info)
+            validation_info["LoadImage"]["input"]["required"]["image"] = [
+                [*definition[0], image],
+                *definition[1:],
+            ]
+            bound_uploads.append(node_id)
+    registry = CapabilityRegistry().refresh(validation_info)
     report = WorkflowValidator().validate_compiled(
         {
             "api_prompt": prompt,
@@ -227,6 +265,9 @@ def _compiled_validation(prompt, object_info):
         registry,
     )
     data = report.to_dict()
+    data["observed_object_info_sha256"] = canonical_digest(object_info)
+    data["bound_upload_input_nodes"] = bound_uploads
+    data["bound_upload_readback_required"] = bool(bound_uploads)
     _require(
         data["execution_ready"],
         "target_template_validation_failed:"
