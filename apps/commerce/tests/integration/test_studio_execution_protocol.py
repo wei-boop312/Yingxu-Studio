@@ -103,13 +103,13 @@ class ExecutionProtocolTests(ExecutionFixture):
             "output_node_id": "8",
         }
 
-    def change_spec(self):
+    def change_spec(self, width=320):
         before = self.client.get("/api/v1/studio/projects/" + self.project["id"]).json()
         response = self.client.put(
             "/api/v1/studio/projects/" + self.project["id"] + "/output-spec",
             json={
                 "expected_revision": before["revision"],
-                "output": {**before["output_spec"], "width": 320},
+                "output": {**before["output_spec"], "width": width},
             },
             headers=self.write_headers(),
         )
@@ -193,6 +193,16 @@ class ExecutionProtocolTests(ExecutionFixture):
         self.advance(job, "start_submission")
         self.assertEqual(self.state(job)["status"], "failed")
         self.assertIsNone(self.state(job)["submission_started_at"])
+
+    def test_spec_revert_after_freeze_still_blocks_submission(self):
+        job = self.claim(self.create_intent())
+        self.advance(job, "freeze", self.snapshot(job))
+        self.change_spec(width=320)
+        self.change_spec(width=256)
+        self.advance(job, "start_submission")
+        state = self.state(job)
+        self.assertEqual(state["status"], "failed")
+        self.assertIsNone(state["submission_started_at"])
 
     def test_worker_has_no_direct_tables_and_cannot_forge_source_hash(self):
         job = self.claim(self.create_intent())

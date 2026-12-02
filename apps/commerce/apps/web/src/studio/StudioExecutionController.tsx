@@ -45,15 +45,18 @@ export function StudioExecutionController({owner,project,readOnly=false,onProjec
   const token=++sequence.current;setLoading(true);setError(undefined);
   try{
    const local=readPending();
-   const [nextConfig,nextRecords]=await Promise.all([executionConfig(signal),executionHistory(project.id,signal)]);
+   const [configRead,historyRead]=await Promise.allSettled([executionConfig(signal),executionHistory(project.id,signal)]);
+   if(historyRead.status==='rejected')throw historyRead.reason;
+   const nextRecords=historyRead.value,nextConfig=configRead.status==='fulfilled'?configRead.value:undefined;
    const known=new Set(nextRecords.map(record=>record.id));
    const settled=Object.keys(local).filter(slot=>known.has(local[slot]));
    const nextPending=settled.length?await updatePending(current=>Object.fromEntries(
     Object.entries(current).filter(([,id])=>!known.has(id)),
    )):local;
    if(signal.aborted||token!==sequence.current)return;
-   if(nextConfig.profile_sha256!==diagnosedProfile.current)setDiagnosis(null);
+   if(!nextConfig||nextConfig.profile_sha256!==diagnosedProfile.current)setDiagnosis(null);
    setConfig(nextConfig);setRecords(nextRecords);setPending(nextPending);setResolved(settled);setLoaded(true);
+   if(configRead.status==='rejected')setError('执行配置暂不可读，已更新制作记录。请恢复配置后重新检查；提交前的尝试仍可按记录取消。');
   }catch(cause){
    if(!signal.aborted&&token===sequence.current){setLoaded(false);setError(errorText(cause))}
    throw cause;

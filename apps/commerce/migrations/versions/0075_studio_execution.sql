@@ -1,6 +1,8 @@
 -- 0075 Studio execution core: durable intents, fenced leases, immutable
 -- pre-submission basis freezing, private receipts and single-output linkage.
 -- Forward-only, isolated database. No host call, no inference, no download.
+ALTER TABLE app.studio_projects ADD COLUMN output_spec_revision bigint NOT NULL DEFAULT 1
+ CHECK(output_spec_revision>0);
 
 CREATE TABLE app.studio_execution_intents (
  id uuid PRIMARY KEY, user_id uuid NOT NULL, product_id uuid NOT NULL, project_id uuid NOT NULL,
@@ -119,6 +121,7 @@ BEGIN
   'plan_id',p.plan_id,'plan_revision',pl.revision,'plan_sha256',pl.sha256,
   'sku_id',pl.sku_id,'slot_id',p.slot_id,'project_id',p.project_id,
   'plan_output_spec',pl.snapshot->'output_spec',
+  'output_spec_revision',pr.output_spec_revision,
   'source_asset_version_id',p.source_asset_version_id,'source_sha256',v.sha256,
   'output_spec',pr.output_spec,'facts',facts,
   'target_url',p.target_url,'profile_id',p.profile_id,'profile_sha256',p.profile_sha256,
@@ -150,6 +153,10 @@ BEGIN
  IF newer THEN RETURN 'newer_fact_revision_exists'; END IF;
  SELECT * INTO pr FROM app.studio_projects WHERE id=p.project_id;
  spec:=pr.output_spec;
+ IF COALESCE((pl.snapshot->>'output_spec_revision')::bigint,1)<>pr.output_spec_revision
+    THEN RETURN 'plan_output_spec_revision_changed'; END IF;
+ IF (frozen->>'output_spec_revision')::bigint IS DISTINCT FROM pr.output_spec_revision
+    THEN RETURN 'output_spec_revision_changed'; END IF;
  IF pl.snapshot->'output_spec' IS DISTINCT FROM spec THEN RETURN 'plan_output_spec_changed'; END IF;
  IF spec IS DISTINCT FROM (frozen->'output_spec') THEN RETURN 'output_spec_changed'; END IF;
  SELECT * INTO v FROM app.asset_versions WHERE id=p.source_asset_version_id;

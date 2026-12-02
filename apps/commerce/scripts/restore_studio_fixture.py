@@ -2,15 +2,19 @@
 
 import hashlib
 import json
+from dataclasses import replace
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import psycopg
 
+from visual_platform.db.result import required_row
+from visual_platform.providers.comfyui_target import bound_profile
 from visual_platform.services.backup import require
 from visual_platform.storage.s3 import S3Storage
 
 
-def prepare_studio_restore(client, headers, settings, owner, user, product, source):
+def prepare_studio_restore(client, headers, settings, worker_dsn, user, product, source):
     def write(path, body):
         response = client.post("/api/v1/studio" + path, json=body, headers=headers)
         require(response.status_code == 201, "synthetic Studio restore API failed")
@@ -64,29 +68,61 @@ def prepare_studio_restore(client, headers, settings, owner, user, product, sour
             "route": "comfyui",
         },
     )
-    identity = uuid4()
-    with psycopg.connect(owner) as connection:
-        connection.execute(
-            """INSERT INTO app.studio_execution_intents
-            (id,user_id,product_id,project_id,slot_id,plan_id,source_asset_version_id,
-             target_url,prompt_id,profile_id,profile_sha256,execution_kind,request_hash,idempotency_key,
-             status,submission_started_at,next_poll_at)
-            VALUES(%s,%s,%s,%s,%s,%s,%s,'http://127.0.0.1:9',%s,'restore-synthetic',%s,
-             'connection_test',%s,%s,'uncertain',now(),now()+interval '1 day')""",
-            (
-                identity,
-                user,
-                product,
-                project["id"],
-                slot,
-                plan["id"],
-                source,
-                uuid4(),
-                "a" * 64,
-                "b" * 64,
-                "restore:" + str(identity),
-            ),
+    original = client.app.state.settings
+    raw_profile = (
+        Path(__file__).resolve().parents[3] / "docs/examples/studio-comfy-flux2-profile.json"
+    ).read_text(encoding="utf-8")
+    client.app.state.settings = replace(
+        original, studio_comfy_url="http://127.0.0.1:9", studio_comfy_profile=raw_profile
+    )
+    try:
+        configured = bound_profile(client.app.state.settings)
+        current = client.get("/api/v1/studio/projects/" + project["id"]).json()
+        response = client.post(
+            "/api/v1/studio/projects/" + project["id"] + "/slots/" + slot + "/executions",
+            json={
+                "expected_revision": current["revision"],
+                "plan_id": plan["id"],
+                "source_asset_version_id": source,
+                "execution_kind": "connection_test",
+                "profile_id": configured.profile_id,
+                "expected_profile_sha256": configured.profile_sha256,
+                "confirmed_target_execution": True,
+            },
+            headers={**headers, "idempotency-key": "restore:" + str(uuid4())},
         )
+        require(response.status_code == 201, "restore intent creation failed")
+        identity = UUID(response.json()["id"])
+    finally:
+        client.app.state.settings = original
+    # Synthetic unknown boundary for backup testing. No POST to a host is sent.
+    with psycopg.connect(worker_dsn) as connection:
+        job = required_row(
+            connection.execute("SELECT ops.claim_studio_intent(%s,'restore-fixture')", (identity,))
+        )[0]
+        require(job is not None, "restore intent claim failed")
+        connection.commit()
+        for action, payload in (
+            (
+                "freeze",
+                {
+                    "workflow_sha256": hashlib.sha256(b"synthetic restore graph").hexdigest(),
+                    "input_sha256": job["source"]["sha256"],
+                    "execution_kind": "connection_test",
+                    "target_fingerprint": hashlib.sha256(b"no host called").hexdigest(),
+                },
+            ),
+            ("start_submission", {}),
+            (
+                "uncertain",
+                {"reason": "synthetic_restore_fixture_no_host_called", "supplier_cost": "unknown"},
+            ),
+        ):
+            connection.execute(
+                "SELECT ops.advance_studio_intent(%s,'restore-fixture',%s,%s,%s::jsonb)",
+                (identity, job["fencing_token"], action, json.dumps(payload)),
+            )
+            connection.commit()
     raw = json.dumps(
         {
             "scope": "synthetic restore receipt",
@@ -99,8 +135,7 @@ def prepare_studio_restore(client, headers, settings, owner, user, product, sour
     storage = S3Storage(settings)
     try:
         version = storage.put_immutable(key, raw, "application/json")
-        with psycopg.connect(owner) as connection:
-            connection.execute("SET LOCAL ROLE app_worker")
+        with psycopg.connect(worker_dsn) as connection:
             connection.execute(
                 "SELECT ops.append_studio_receipt(%s,'submission',%s,%s,%s,%s,%s,'application/json')",
                 (identity, storage.bucket, key, version, digest, len(raw)),
@@ -115,6 +150,7 @@ def prepare_studio_restore(client, headers, settings, owner, user, product, sour
         },
     )
     return {
+        "user_id": str(user),
         "intent_id": str(identity),
         "note_id": note["id"],
         "receipt_sha256": digest,
@@ -123,8 +159,9 @@ def prepare_studio_restore(client, headers, settings, owner, user, product, sour
     }
 
 
-def verify_studio_restore(fixture, settings, owner):
-    with psycopg.connect(owner) as connection:
+def verify_studio_restore(fixture, settings):
+    with psycopg.connect(settings.api_database_url) as connection:
+        connection.execute("SELECT set_config('app.user_id',%s,true)", (fixture["user_id"],))
         row = connection.execute(
             "SELECT bucket,object_key,storage_version_id,sha256,byte_size FROM app.studio_execution_receipts "
             "WHERE intent_id=%s AND kind='submission'",

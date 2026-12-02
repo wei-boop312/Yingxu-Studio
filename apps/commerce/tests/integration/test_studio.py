@@ -154,6 +154,19 @@ class StudioTests(AssetFixture):
         )
         self.assertEqual(invalid.status_code, 422, invalid.text)
         self.assertEqual(self.project_view()["revision"], after["revision"])
+        reverted = self.client.put(
+            endpoint,
+            json={"expected_revision": after["revision"], "output": before["output_spec"]},
+            headers=self.write_headers(),
+        )
+        self.assertEqual(reverted.status_code, 200, reverted.text)
+        restored = reverted.json()
+        restored_output = next(o for o in restored["outputs"] if o["id"] == output)
+        self.assertEqual(restored["output_spec"], before["output_spec"])
+        self.assertEqual(restored["output_spec_revision"], before["output_spec_revision"] + 2)
+        self.assertFalse(restored_output["eligible"])
+        self.assertEqual(restored_output["review_state"], "stale")
+        self.assertEqual(self.deliver([output]).status_code, 409)
         return {
             "eligible_before_change": bool(eligible_before),
             "eligible_after_change": bool(result["eligible"]),
@@ -165,6 +178,9 @@ class StudioTests(AssetFixture):
             "formal_status": delivery.status_code,
             "stale_revision_status": stale.status_code,
             "invalid_spec_status": invalid.status_code,
+            "reverted_spec_eligible": bool(restored_output["eligible"]),
+            "spec_revision_before": before["output_spec_revision"],
+            "spec_revision_after_revert": restored["output_spec_revision"],
         }
 
     def import_output(self, slot_index=0, plan=None, key=None):
@@ -629,6 +645,11 @@ class StudioTests(AssetFixture):
                     "name": "spec_change_starts_eligible",
                     "actual": spec_change["eligible_before_change"],
                     "expected": True,
+                },
+                {
+                    "name": "spec_revert_does_not_restore_old_review",
+                    "actual": spec_change["reverted_spec_eligible"],
+                    "expected": False,
                 },
                 {
                     "name": "spec_change_invalidates_eligibility",

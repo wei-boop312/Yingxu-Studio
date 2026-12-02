@@ -250,7 +250,8 @@ async def change_output_spec(
         output = body.output.model_dump(mode="json")
         if output != current["output_spec"]:
             await conn.execute(
-                "UPDATE app.studio_projects SET output_spec=$2::jsonb WHERE id=$1",
+                "UPDATE app.studio_projects SET output_spec=$2::jsonb, "
+                "output_spec_revision=output_spec_revision+1 WHERE id=$1",
                 project_id,
                 json.dumps(output),
             )
@@ -356,6 +357,7 @@ async def freeze_plan(
             "language": project["language"],
             "image_use": project["image_use"],
             "output_spec": project["output_spec"],
+            "output_spec_revision": project["output_spec_revision"],
             "platform_rule_status": "unverified_manual_review_required",
             "appearance_description": next(
                 f["value"] for f in selected if f["fact_key"] == "appearance"

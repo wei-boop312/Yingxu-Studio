@@ -138,6 +138,7 @@ def _validate_frozen_plan(plan, intent_id, input_name):
         "appearance_description": str(plan["appearance_description"]),
         "allowed_faces": list(faces),
         "output_spec": dict(spec),
+        "output_spec_revision": plan.get("output_spec_revision", 1),
         "marketplace": plan.get("marketplace"),
         "language": plan.get("language"),
         "image_use": plan.get("image_use"),

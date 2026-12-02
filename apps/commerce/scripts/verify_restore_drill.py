@@ -389,7 +389,7 @@ if args.command == "prepare":
             client,
             headers,
             settings,
-            profile["ADMIN_DATABASE_URL"],
+            profile["WORKER_DATABASE_URL"],
             uid,
             state["product_id"],
             source["version_id"],
@@ -1312,7 +1312,7 @@ elif args.command == "verify":
     verify_dual_bailian_restore(profile, settings, state["dual_bailian_restore"])
     result["verification"] = {
         "studio_execution_restore": verify_studio_restore(
-            state["studio_execution_restore"], settings, profile["ADMIN_DATABASE_URL"]
+            state["studio_execution_restore"], settings
         ),
         "api_ready": True,
         "old_access_rejected": True,

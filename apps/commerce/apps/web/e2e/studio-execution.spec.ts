@@ -23,6 +23,7 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  const records:Array<Record<string,unknown>>=[];
  const notes:Array<Record<string,unknown>>=[];
  let posts=0,notePosts=0;
+ let configurationUnavailable=false;
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  const commerce=fileURLToPath(new URL('../../../',import.meta.url));
  const png=readFileSync(path.join(commerce,'tests/fixtures/studio/synthetic-sku-a.png'));
@@ -36,7 +37,7 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
   if(pathname==='/studio/skus')return json({items:[{id:sku,product_id:product,code:'MOCK',name:'Synthetic'}]});
   if(pathname==='/studio/projects')return json({items:[{...project,sku_code:'MOCK'}]});
   if(pathname==='/studio/projects/'+projectId)return json(project);
-  if(pathname==='/studio/connections/local')return json({configured:true,profile_id:'mock-only',profile_sha256:sha,execution_enabled:true});
+  if(pathname==='/studio/connections/local')return configurationUnavailable?json({error:{code:'request_failed'}},503):json({configured:true,profile_id:'mock-only',profile_sha256:sha,execution_enabled:true});
   if(pathname==='/studio/connections/local/diagnose')return json({configured:true,verdict:{state:'ready',inference_ready:true,generation_template_verified:true}});
   if(pathname==='/studio/projects/'+projectId+'/executions')return json({items:records,next_cursor:null});
   if(pathname.endsWith('/executions')&&request.method()==='POST'){
@@ -84,9 +85,18 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  expect(records[0].status).toBe('uncertain');expect(posts).toBe(1);expect(errors).toEqual([]);
  const evidence=path.join(commerce,'docs/evidence');mkdirSync(evidence,{recursive:true});
  await page.screenshot({path:path.join(evidence,'browser-studio-execution-unknown-mock.png'),fullPage:true});
+ const unknownStatus=records[0].status;
+ await expect(page.getByRole('button',{name:'保存处理意见'})).not.toHaveClass(/ant-btn-loading/);
+ await page.keyboard.press('Escape');
+ await expect(page.getByRole('dialog',{name:'执行处理记录'})).not.toBeVisible();
+ configurationUnavailable=true;records[0].status='failed';
+ await page.getByRole('button',{name:'刷新执行记录',exact:true}).click();
+ await expect(page.getByText('制作失败',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'新建制作尝试'})).toBeDisabled();
+ expect(posts).toBe(1);expect(errors).toEqual([]);
  writeFileSync(path.join(evidence,'studio-execution-ui-mock.json'),JSON.stringify({
   started_at:startedAt,commit_sha:process.env.GITHUB_SHA||null,scope:'production-browser-with-mocked-business-APIs',
   real_host_execution:false,real_product_quality:false,posts_after_reload:posts,operator_notes:notePosts,
-  observed_status:records[0].status,page_errors:errors,
+  observed_unknown_status:unknownStatus,status_after_config_outage:records[0].status,page_errors:errors,
  },null,2)+'\n');
 });

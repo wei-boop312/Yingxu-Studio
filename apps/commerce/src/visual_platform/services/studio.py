@@ -97,6 +97,7 @@ async def view(conn, identity):
             and (
                 any(f["id"] not in current_ids for f in snapshot["facts"])
                 or snapshot["output_spec"] != data["output_spec"]
+                or snapshot.get("output_spec_revision", 1) != data["output_spec_revision"]
             )
         )
         item["readiness"] = readiness(item, current_facts, refs)
