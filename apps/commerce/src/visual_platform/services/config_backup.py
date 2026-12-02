@@ -120,7 +120,15 @@ def public_settings(values):
 
 
 def git(root, *arguments):
-    result = subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, timeout=30)
+    # Preserve explicit empty Git config values on Windows too. After scoped
+    # environment edits, the Python mapping can retain an empty value that the
+    # native inherited environment no longer contains. Do not discard policy.
+    result = subprocess.run(
+        ["git", "-C", str(root), *arguments],
+        capture_output=True,
+        timeout=30,
+        env=dict(os.environ),
+    )
     require(result.returncode == 0, "configuration source Git operation failed")
     return result.stdout
 

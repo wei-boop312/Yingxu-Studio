@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -33,6 +34,7 @@ class ConfigurationBackupTests(unittest.TestCase):
         (self.source / ".local").mkdir()
         (self.source / ".local/runtime.json").write_text("private-untracked-secret")
         self.git("init", "-q")
+        self.git("config", "--local", "core.autocrlf", "false")
         self.git("add", "--", *REQUIRED)
         self.git(
             "-c",
@@ -56,7 +58,8 @@ class ConfigurationBackupTests(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(
-            ["git", "-C", str(self.source), *args], capture_output=True, check=True
+            ["git", "-C", str(self.source), *args], capture_output=True, check=True,
+            env=dict(os.environ),
         ).stdout
 
     def capture(self):
@@ -243,6 +246,7 @@ class NestedApplicationConfigurationTests(unittest.TestCase):
         private.parent.mkdir(parents=True)
         private.write_text("private-untracked-secret")
         self.git("init", "-q")
+        self.git("config", "--local", "core.autocrlf", "false")
         tracked = [self.PREFIX + "/" + name for name in REQUIRED]
         tracked.append(self.PREFIX + "/rules/seeds/pricing.json")
         tracked.extend(self.decoys)
@@ -268,7 +272,8 @@ class NestedApplicationConfigurationTests(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(
-            ["git", "-C", str(self.repository), *args], capture_output=True, check=True
+            ["git", "-C", str(self.repository), *args], capture_output=True, check=True,
+            env=dict(os.environ),
         ).stdout
 
     def capture(self):
@@ -343,6 +348,7 @@ class NestedApplicationConfigurationTests(unittest.TestCase):
                 input=target.encode(),
                 capture_output=True,
                 check=True,
+                env=dict(os.environ),
             )
             .stdout.decode()
             .strip()
@@ -447,10 +453,12 @@ class NestedApplicationConfigurationTests(unittest.TestCase):
 
         def run(*args):
             return subprocess.run(
-                ["git", "-C", str(standalone), *args], capture_output=True, check=True
+                ["git", "-C", str(standalone), *args], capture_output=True, check=True,
+                env=dict(os.environ),
             ).stdout
 
         run("init", "-q")
+        run("config", "--local", "core.autocrlf", "false")
         run("add", "--", *REQUIRED)
         run(
             "-c",
