@@ -67,7 +67,8 @@ const choose=async(name:string,text:string)=>{
  await page.getByLabel('邮箱',{exact:true}).fill(account.email);
  await page.getByLabel('密码',{exact:true}).fill(account.password);
  await page.getByRole('button',{name:'进入工作台'}).click();
- await expect(page.getByRole('heading',{name:'套图项目',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'项目工作台',exact:true})).toBeVisible();
+ await page.getByText('高级管理',{exact:true}).click();
  await page.getByRole('button',{name:'新建商品',exact:true}).click();
  let dialog=page.getByRole('dialog',{name:'新建商品',exact:true});
  await dialog.getByLabel('商品名称').fill('SYNTHETIC 浏览器闭环商品');
@@ -105,10 +106,16 @@ const choose=async(name:string,text:string)=>{
  await page.screenshot({path:path.join(evidence,'browser-studio-plan-desktop.png'),fullPage:true});
  for(let number=1;number<=8;number++){
   await page.getByRole('tab',{name:'2 套图策划'}).click();
+  if(number===1){
   await page.getByRole('button',{name:'策划图'+number,exact:true}).click();
-  await choose('允许展示的物理面','正面');
+  await page.getByText('证据与高级设置',{exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'允许展示的物理面',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'冻结本图计划',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'策划图'+number,exact:true})).not.toBeVisible();
+  }else if(number===2){
+   await page.getByRole('button',{name:'使用建议策划（7张）',exact:true}).click();
+   await expect(page.getByText('已为7张图片保存建议策划，可逐张修改',{exact:true})).toBeVisible();
+  }
   await page.getByRole('tab',{name:'3 制作与审核'}).click();
   await page.getByRole('button',{name:'导入图'+number,exact:true}).click();
   await page.getByLabel('制作文件',{exact:true}).setInputFiles(fixture);
@@ -142,9 +149,9 @@ const choose=async(name:string,text:string)=>{
  await partialCaseDialog.getByRole('button',{name:'确认保存案例',exact:true}).click();
  await expect(partialCaseDialog).not.toBeVisible();
  await expect(page.getByText('案例及来源记录已保存',{exact:true})).toBeVisible();
- await page.reload();await expect(page.getByRole('heading',{name:'套图项目',exact:true})).toBeVisible();
- await page.getByRole('tab',{name:'4 文件交付'}).click();await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
- const reloadHeadingVisible=await page.getByRole('heading',{name:'套图项目',exact:true}).isVisible();
+ await page.reload();await expect(page.getByRole('heading',{name:'项目工作台',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'打开导出交付文件',exact:true}).click();await expect(page.getByText('正式交付 · 8/10张',{exact:true})).toBeVisible();
+ const reloadHeadingVisible=await page.getByRole('heading',{name:'项目工作台',exact:true}).isVisible();
  const reloadPartialVisible=await page.getByText('正式交付 · 8/10张',{exact:true}).isVisible();
  stage('reload_recovery',{heading_visible:reloadHeadingVisible,partial_delivery_persisted:reloadPartialVisible},reloadHeadingVisible&&reloadPartialVisible);
  // 同一合成项目补齐 09/10 证据：当前 SKU 的包装视觉参考 + dimensions/package_list 事实。
@@ -183,7 +190,8 @@ const choose=async(name:string,text:string)=>{
  for(const number of [9,10]){
   await page.getByRole('tab',{name:'2 套图策划'}).click();
   await page.getByRole('button',{name:'策划图'+number,exact:true}).click();
-  await choose('允许展示的物理面','正面');
+  await page.getByText('证据与高级设置',{exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'允许展示的物理面',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'冻结本图计划',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'策划图'+number,exact:true})).not.toBeVisible();
   await page.getByRole('tab',{name:'3 制作与审核'}).click();
@@ -230,7 +238,7 @@ const choose=async(name:string,text:string)=>{
   "assert all(hashlib.sha256(complete.read(f['filename'])).hexdigest()==f['sha256'] for f in cm['files'])",
   "assert all(Image.open(BytesIO(complete.read(f['filename']))).size==(1600,1600) for f in cm['files'])",
   "assert all(f['width']==1600 and f['height']==1600 and f['byte_size']>0 and f['mime'] in ('image/jpeg','image/png') for f in cm['files'])",
-  "assert all(f['review_id'] and f['image_use']=='GALLERY' and f['plan_revision']>=1 and len(f['plan_sha256'])==64 and f['source_files']==[] and not f['real_model_execution'] for f in cm['files'])",
+  "assert all(f['review_id'] and f['image_use']==('MAIN' if f['slot_number']==1 else 'GALLERY') and f['plan_revision']>=1 and len(f['plan_sha256'])==64 and f['source_files']==[] and not f['real_model_execution'] for f in cm['files'])",
   "h=complete.read(human_name).decode('utf-8')",
   "assert cm['sku_code'] in h and cm['marketplace'] in h and cm['language'] in h and cm['image_use'] in h and cm['created_at'] in h and cm['scope'] in h",
   "assert all(f['filename'] in h and f['sha256'] in h and f['output_id'] in h and f['asset_version_id'] in h and f['review_id'] in h and f['plan_id'] in h and f['plan_sha256'] in h and ('revision='+str(f['plan_revision'])) in h and (str(f['width'])+'x'+str(f['height'])) in h and str(f['byte_size']) in h for f in cm['files'])",
@@ -336,6 +344,7 @@ const choose=async(name:string,text:string)=>{
  expect(reused.source_case_id).toBe(savedCase.id);expect(reused.outputs).toEqual([]);expect(reused.deliveries).toEqual([]);
  expect(reused.slots).toHaveLength(10);expect(reused.slots.every((slot:{plan_id:string|null})=>slot.plan_id===null)).toBe(true);
  await expect(caseDialog).not.toBeVisible();
+ await page.getByText('项目规格与执行说明',{exact:true}).click();
  await expect(page.getByText(/已验收 0\/10 张/)).toBeVisible();
  expect(errors).toEqual([]);
  await page.screenshot({path:path.join(evidence,'browser-studio-case-reuse.png'),fullPage:true});

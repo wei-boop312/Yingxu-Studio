@@ -13,7 +13,6 @@ from visual_platform.domain.studio.contracts import (
     ReferenceCreate,
     SkuCreate,
     SlotScopeWrite,
-    default_slots,
     digest,
     readiness,
 )
@@ -203,36 +202,7 @@ async def list_projects(request: Request, user=Depends(current_user)):
 async def create_project(body: ProjectCreate, request: Request, user=Depends(current_user)):
     async with tenant_transaction(request.app.state.api_pool, user["id"]) as conn:
         sku = await studio.sku(conn, body.sku_id, lock=True)
-        identity = uuid4()
-        await conn.execute(
-            """INSERT INTO app.studio_projects
-            (id,user_id,product_id,sku_id,title,platform,marketplace,language,category,image_use,output_spec)
-            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)""",
-            identity,
-            user["id"],
-            sku["product_id"],
-            body.sku_id,
-            body.title,
-            body.platform,
-            body.marketplace,
-            body.language,
-            body.category,
-            body.image_use,
-            body.output.model_dump_json(),
-        )
-        for slot in default_slots(body.slot_count, body.template):
-            await conn.execute(
-                """INSERT INTO app.studio_slots(id,user_id,project_id,display_number,title,purpose,required_fact_keys)
-                VALUES($1,$2,$3,$4,$5,$6,$7)""",
-                uuid4(),
-                user["id"],
-                identity,
-                slot["display_number"],
-                slot["title"],
-                slot["purpose"],
-                slot["required_fact_keys"],
-            )
-        return await studio.view(conn, identity)
+        return await studio.create_project_rows(conn, user["id"], sku, body)
 
 
 @router.get("/projects/{project_id}")

@@ -67,7 +67,7 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
   return json({items:[],next_cursor:null});
  });
  await page.goto('/#suites');
- await page.getByRole('tab',{name:'2 套图策划',exact:true}).click();
+ await page.getByRole('button',{name:'打开安排每张图片',exact:true}).click();
  await page.getByRole('button',{name:'策划图1',exact:true}).click();
  const useCombo=page.getByRole('combobox',{name:'本图用途',exact:true});
  await useCombo.click();
@@ -92,7 +92,7 @@ test('模拟执行接口：回复丢失后刷新和重载不自动重发',async(
  await page.getByRole('button',{name:'刷新执行记录',exact:true}).click();
  await expect(page.getByText('状态待核实',{exact:true})).toBeVisible();
  await page.reload();
- await page.getByRole('tab',{name:'3 制作与审核'}).click();
+ await page.getByRole('button',{name:'打开制作与检查',exact:true}).click();
  await expect(page.getByText('状态待核实',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'新建制作尝试'})).toBeDisabled();
  expect(posts).toBe(1);

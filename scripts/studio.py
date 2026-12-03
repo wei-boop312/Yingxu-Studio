@@ -167,6 +167,7 @@ def checks(scope, destination):
                     "apps/web/tests/api.test.mjs",
                     "apps/web/tests/eventCursor.test.mjs",
                     "apps/web/tests/upload.test.mjs",
+                    "apps/web/tests/studioPlanDefaults.test.mjs",
                 ],
             ),
             (

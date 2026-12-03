@@ -1,10 +1,11 @@
 """Shared Studio reads and invariant checks; all callers use tenant transactions."""
 
 import json
+from uuid import uuid4
 
 from fastapi import HTTPException
 
-from visual_platform.domain.studio.contracts import readiness
+from visual_platform.domain.studio.contracts import default_slots, readiness
 
 
 def document(value):
@@ -155,3 +156,36 @@ async def view(conn, identity):
         deliveries=deliveries,
     )
     return data
+
+
+async def create_project_rows(conn, user_id, sku_row, body, *, identity=None):
+    identity = identity or uuid4()
+    await conn.execute(
+        """INSERT INTO app.studio_projects
+        (id,user_id,product_id,sku_id,title,platform,marketplace,language,category,image_use,output_spec)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)""",
+        identity,
+        user_id,
+        sku_row["product_id"],
+        body.sku_id,
+        body.title,
+        body.platform,
+        body.marketplace,
+        body.language,
+        body.category,
+        body.image_use,
+        body.output.model_dump_json(),
+    )
+    for slot in default_slots(body.slot_count, body.template):
+        await conn.execute(
+            """INSERT INTO app.studio_slots(id,user_id,project_id,display_number,title,purpose,required_fact_keys)
+            VALUES($1,$2,$3,$4,$5,$6,$7)""",
+            uuid4(),
+            user_id,
+            identity,
+            slot["display_number"],
+            slot["title"],
+            slot["purpose"],
+            slot["required_fact_keys"],
+        )
+    return await view(conn, identity)
