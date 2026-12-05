@@ -1,0 +1,190 @@
+{
+  "scope": "Code inventory and handoff against all 15 original findings; not final finding closure or project acceptance",
+  "source_basis": "Current batch bound by code-handoff-regression-20261203.json implementation hashes and subsequent Git commit",
+  "regression_report": "docs/execution/evidence/code-handoff-regression-20261203.json",
+  "finding_count": 15,
+  "findings": [
+    {
+      "id": "D-01",
+      "original_title": "输出端口越界可被标为可执行，极端负索引触发异常",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Strict output port/index and reference validation; invalid bool, negative and out-of-range indices rejected.",
+      "implementation_paths": [
+        "integrations/comfyui-architect/workflow_architect/validator.py"
+      ],
+      "remaining_acceptance_or_limit": "Actual host preflight comparison remains a separate manual acceptance.",
+      "finding_closed": false
+    },
+    {
+      "id": "D-02",
+      "original_title": "循环依赖工作流被标为可执行",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Cycle detection including disconnected cycles.",
+      "implementation_paths": [
+        "integrations/comfyui-architect/workflow_architect/validator.py"
+      ],
+      "remaining_acceptance_or_limit": "No real GPU execution inferred from pure validation.",
+      "finding_closed": false
+    },
+    {
+      "id": "D-03",
+      "original_title": "未知输入和超出节点数值边界的参数未被拒绝",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Node input contracts, enum/type/range policy and explicit target capability checks.",
+      "implementation_paths": [
+        "integrations/comfyui-architect/workflow_architect/validator.py",
+        "apps/commerce/src/visual_platform/providers/comfyui_target.py"
+      ],
+      "remaining_acceptance_or_limit": "Custom/unknown nodes and current host definitions still require explicit diagnosis.",
+      "finding_closed": false
+    },
+    {
+      "id": "D-04",
+      "original_title": "详情页运行器缺少跨实例的任务所有权和去重",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Durable intents, scoped identity, fenced ownership, committed pre-POST marker and read-only recovery; frontend plan freeze does not queue work.",
+      "implementation_paths": [
+        "apps/commerce/migrations/versions/0075_studio_execution.sql",
+        "apps/commerce/src/visual_platform/worker/studio_comfy.py",
+        "apps/commerce/apps/web/src/studio/StudioExecutionController.tsx"
+      ],
+      "remaining_acceptance_or_limit": "Real host dual-session/fault matrix deferred; no end-to-end exactly-once claim.",
+      "finding_closed": false
+    },
+    {
+      "id": "D-05",
+      "original_title": "离线CLI尺寸负例可因缺依赖而误通过",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Locked test dependencies, actual CLI positive/negative regression and structured execution failures.",
+      "implementation_paths": [
+        "integrations/comfyui-architect/tools/run_checks.py",
+        "integrations/comfyui-architect/tests/test_offline_ai.py"
+      ],
+      "remaining_acceptance_or_limit": "Offline checks are not image-quality evidence.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-01",
+      "original_title": "缺少商品SKU与套图项目、图号的正式业务对象",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "SKU/project/slot/fact/plan/output/review/delivery model with tenant ownership and version relations.",
+      "implementation_paths": [
+        "apps/commerce/migrations/versions/0069_studio_core.sql",
+        "apps/commerce/migrations/versions/0070_studio_constraints.sql"
+      ],
+      "remaining_acceptance_or_limit": "No production database migration performed.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-02",
+      "original_title": "外观理解已实现，但未形成SOP的多面证据与角度约束",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "AI draft/manual confirmation linkage, evidence references, explicit allowed faces and selected source binding.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/api/appearance_understanding.py",
+        "apps/commerce/src/visual_platform/api/studio_projects.py"
+      ],
+      "remaining_acceptance_or_limit": "Real V3 AI understanding remains untested; manual TOP fact is not AI acceptance.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-03",
+      "original_title": "固定六模块不能承载可变套图及部分待资料继续制作",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Variable template/scope with per-slot readiness, dimensions/package dependencies and frozen per-image use.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/domain/studio/contracts.py",
+        "apps/commerce/src/visual_platform/api/studio_projects.py"
+      ],
+      "remaining_acceptance_or_limit": "Actual ten-image V3 quality remains user acceptance.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-04",
+      "original_title": "事实编号校验不等于卖点证据、SKU与文案的可追溯性",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Source-bound confirmed facts and immutable plans; goal/copy/appearance modes are explicit and hashed.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/api/studio_projects.py",
+        "integrations/comfyui-architect/workflow_architect/studio_compile.py"
+      ],
+      "remaining_acceptance_or_limit": "A traced claim still needs truthful source and output review.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-05",
+      "original_title": "已有合规与人工记录底座，仍缺SOP逐图及整套验收",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "File-specific review, critical rework rejection, service-calculated eligibility and stale-basis invalidation.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/api/studio_outputs.py",
+        "apps/commerce/src/visual_platform/services/studio.py"
+      ],
+      "remaining_acceptance_or_limit": "Current real candidate remains critical rework, not commercially approved.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-06",
+      "original_title": "两项目尚无统一任务、资产与Comfy执行桥接",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Actual compiler/worker bridge, source upload/readback, frozen workflow and private receipts.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/worker/studio_comfy.py",
+        "integrations/comfyui-architect/workflow_architect/studio_flux2.py"
+      ],
+      "remaining_acceptance_or_limit": "Flux2 is single selected reference; multi-image conditioning is not claimed.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-07",
+      "original_title": "缺少面向SOP套图的统一交付清单与导出适配",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Actual independent candidate bytes, formal/draft packaging, JSON/readable manifests with per-file immutable plan use.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/api/studio_outputs.py",
+        "apps/commerce/src/visual_platform/services/studio_files.py"
+      ],
+      "remaining_acceptance_or_limit": "No fabricated PSD or layered source files; source_files stays empty if none exists.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-08",
+      "original_title": "已有任务快照，缺少事实修订对下游计划的影响追踪",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Fact/plan/output/spec versions and dependent-plan invalidation without rewriting history.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/services/studio.py",
+        "apps/commerce/src/visual_platform/api/studio_projects.py"
+      ],
+      "remaining_acceptance_or_limit": "Real V3 final fact-revision and incremental commercial delivery still require manual acceptance.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-09",
+      "original_title": "前端市场与图片用途固定，未覆盖SOP发布位置及语言",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Frozen reusable structure, original evidence isolation, review history, lessons and dated manual feedback.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/services/studio_cases.py",
+        "apps/commerce/src/visual_platform/api/studio_cases.py"
+      ],
+      "remaining_acceptance_or_limit": "Synthetic feedback is not evidence of market performance.",
+      "finding_closed": false
+    },
+    {
+      "id": "G-10",
+      "original_title": "Comfy绑定以文件名和节点登记为主，未固定原始素材与模型字节版本",
+      "code_status": "IMPLEMENTATION_PRESENT_WITH_STATED_BOUNDARY",
+      "code_change": "Immutable source versions/hashes, owned upload binding, node/environment snapshots and explicitly unknown model byte identity.",
+      "implementation_paths": [
+        "apps/commerce/src/visual_platform/worker/studio_comfy.py",
+        "apps/commerce/src/visual_platform/providers/comfyui_target.py"
+      ],
+      "remaining_acceptance_or_limit": "No automatic proof of same-name model bytes; recorded model file hashes must be rechecked by the operator. This limitation remains explicit.",
+      "finding_closed": false
+    }
+  ],
+  "user_image_test_owner": "user",
+  "new_agent_image_tests_allowed": false,
+  "gates_signed": []
+}

@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "tests": 285,
+  "skipped": 0,
+  "command": "apps/commerce/.venv/Scripts/python.exe scripts/check.py unit (cwd apps/commerce)",
+  "base_commit": "22bc0340a3a2058ee2b13384c3363589885c773f",
+  "working_tree_changes": true,
+  "scope": "Offline unit suite including real temporary Git repositories; no host inference or native integration",
+  "log_sha256": "9719e886c690366e678adccbce7cdcca8bd9fe0765707b81f63406476ac2b008",
+  "ruff": "PASS",
+  "diff_check": "PASS",
+  "gates_signed": []
+}

@@ -1,0 +1,28 @@
+{
+  "license_scope": "Specific selected file in Apache-2.0-labelled Klein 4B repository; not a reclassification of the old Dev VAE",
+  "selected_local_filename": "flux2-vae-klein4b-apache2.safetensors",
+  "pending": [
+    "Additional target/configuration compatibility beyond the observed ComfyUI 0.46.0 single execution",
+    "Real V3 visual identity correction and ten-image commercial quality acceptance",
+    "Two-session/concurrency/recovery matrix and final project audit"
+  ],
+  "model_loaded": true,
+  "metadata_url": "https://huggingface.co/api/models/Comfy-Org/Flux-2-Klein-4B/revision/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965?blobs=true",
+  "card_url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/blob/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/README.md",
+  "license_text_url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+  "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965",
+  "expected_bytes": 336211292,
+  "checked_date": "2026-12-02",
+  "actual_bytes": 336211292,
+  "declared_license": "Apache-2.0",
+  "inference_executed": true,
+  "expected_sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+  "repository": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B",
+  "host_registered": true,
+  "source_card_sha256": "b204b17a3cc09c40c6b600d200de6733fbf1081c741ff0f0ad22100e2e9561b5",
+  "status": "ONE_BOUNDED_REAL_EXECUTION_OBSERVED_V3_QUALITY_REWORK",
+  "repository_file": "split_files/vae/flux2-vae.safetensors",
+  "actual_sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+  "v3_quality_verified": false,
+  "observed_execution_evidence": "../execution/evidence/v3-live-attempt-2-20261203.json"
+}

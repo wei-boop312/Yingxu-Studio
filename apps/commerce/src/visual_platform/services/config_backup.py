@@ -41,6 +41,27 @@ IMPLEMENTATION = (
 LIMIT = 8 * 1024 * 1024
 PROVENANCE = "clean source checkout at backup; running process/image revision is not inferred"
 
+# Configuration snapshot schema versions. v1 is the standalone repository
+# layout (the application root IS the Git root) and keeps the original seven
+# fields, so existing archives stay byte-compatible and fully verified. v2 is
+# the monorepo layout and adds "application_root", the POSIX prefix of the
+# application root relative to the enclosing Git root.
+# "application_commit" is the enclosing repository HEAD commit; "source_tree"
+# is that commit's whole-repository tree id (it also covers sibling projects).
+# "files[*].path" and every configuration/ path are APPLICATION relative, never
+# repository relative, so restore needs no knowledge of the repository layout.
+BASE_FIELDS = frozenset(
+    {
+        "version",
+        "application_commit",
+        "source_tree",
+        "runtime_image_verified",
+        "provenance",
+        "runtime_settings",
+        "files",
+    }
+)
+
 
 def require(value, message):
     if not value:
@@ -99,72 +120,135 @@ def public_settings(values):
 
 
 def git(root, *arguments):
-    result = subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, timeout=30)
+    # Preserve explicit empty Git config values on Windows too. After scoped
+    # environment edits, the Python mapping can retain an empty value that the
+    # native inherited environment no longer contains. Do not discard policy.
+    result = subprocess.run(
+        ["git", "-C", str(root), *arguments],
+        capture_output=True,
+        timeout=30,
+        env=dict(os.environ),
+    )
     require(result.returncode == 0, "configuration source Git operation failed")
     return result.stdout
+
+
+def safe_prefix(prefix):
+    """Validate a repository-relative POSIX prefix for a nested application root."""
+    if not isinstance(prefix, str) or not prefix:
+        return False
+    path = PurePosixPath(prefix)
+    # PurePosixPath(".") has empty .parts and as_posix() == ".", so the
+    # all(part for part in path.parts) guard below is vacuously True. Without
+    # an explicit check a v2 snapshot could claim the repository-root alias
+    # "." as its application_root. Reject "." and every prefix that normalizes
+    # to no path components before the remaining checks.
+    if prefix == "." or not path.parts:
+        return False
+    return (
+        prefix == path.as_posix()
+        and not path.is_absolute()
+        and ".." not in path.parts
+        and "." not in path.parts
+        and all(part for part in path.parts)
+        and "\\" not in prefix
+        and ":" not in prefix
+        and not any(mark in prefix for mark in ("*", "?", "["))
+        and not any(ord(character) < 32 or ord(character) == 127 for character in prefix)
+    )
+
+
+def scoped(prefix, name):
+    """Repository-relative Git pathspec for an application-relative name."""
+    return prefix + "/" + name if prefix else name
+
+
+def unscoped(prefix, name):
+    """Application-relative archive name for a --full-tree repository path."""
+    if not prefix:
+        return name
+    require(
+        name.startswith(prefix + "/"),
+        "configuration entry is outside the application root",
+    )
+    return name[len(prefix) + 1 :]
 
 
 def capture_configuration(source, archive, values):
     source = Path(source).resolve()
     archive = Path(archive).resolve()
+    require(source.is_dir(), "configuration source must be a directory")
     require(
         not (archive / "configuration").exists() and not (archive / "configuration").is_symlink(),
         "configuration archive directory must be new",
     )
+    # Distinguish the enclosing Git root from the application configuration
+    # root. The latter may be the Git root (standalone repository) or a nested
+    # subdirectory (for example apps/commerce in this monorepo). All Git
+    # pathspecs are resolved against the enclosing root and carry the verified
+    # repository-relative prefix.
+    repository = Path(git(source, "rev-parse", "--show-toplevel").decode().strip()).resolve()
     require(
-        Path(git(source, "rev-parse", "--show-toplevel").decode().strip()).resolve() == source,
-        "configuration source must be repository root",
+        source.is_relative_to(repository),
+        "configuration source must be inside its Git repository",
     )
+    prefix = "/".join(source.relative_to(repository).parts)
+    if prefix:
+        require(safe_prefix(prefix), "configuration application root prefix invalid")
     # A commit identifier must not conceal modified or untracked implementation.
     require(
-        not git(source, "status", "--porcelain", "--untracked-files=normal", "--", *IMPLEMENTATION),
+        not git(
+            repository,
+            "status",
+            "--porcelain",
+            "--untracked-files=normal",
+            "--",
+            *(scoped(prefix, name) for name in IMPLEMENTATION),
+        ),
         "commit implementation changes before creating a backup",
     )
-    commit = git(source, "rev-parse", "HEAD").decode().strip()
-    tree = git(source, "rev-parse", commit + "^{tree}").decode().strip()
+    commit = git(repository, "rev-parse", "HEAD").decode().strip()
+    tree = git(repository, "rev-parse", commit + "^{tree}").decode().strip()
     records = []
     total = 0
     entries = git(
-        source,
+        repository,
         "ls-tree",
         "-rz",
         "--full-tree",
         commit,
         "--",
-        *REQUIRED,
-        *OPTIONAL,
-        "rules",
-        "contracts",
+        *(scoped(prefix, name) for name in (*REQUIRED, *OPTIONAL, "rules", "contracts")),
     )
     for entry in entries.split(b"\0"):
         if not entry:
             continue
         description, name = entry.split(b"\t", 1)
         mode, kind, identity = description.split()
-        name = name.decode("utf-8")
-        if not allowed(name):
+        app_name = unscoped(prefix, name.decode("utf-8"))
+        if not allowed(app_name):
             continue
         require(
             mode in (b"100644", b"100755") and kind == b"blob",
             "configuration symlinks/submodules are refused",
         )
-        data = git(source, "cat-file", "blob", identity.decode())
+        data = git(repository, "cat-file", "blob", identity.decode())
         total += len(data)
         require(
             len(data) <= LIMIT and total <= 32 * 1024 * 1024,
             "configuration snapshot exceeds size limit",
         )
-        target = archive / "configuration" / name
+        target = archive / "configuration" / app_name
         target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         target.write_bytes(data)
         os.chmod(target, 0o600)
-        records.append({"path": name, "sha256": digest(data), "size": len(data)})
+        records.append({"path": app_name, "sha256": digest(data), "size": len(data)})
     require(
         set(REQUIRED).issubset({item["path"] for item in records}),
         "required configuration files missing from commit",
     )
     snapshot = {
-        "version": 1,
+        "version": 2 if prefix else 1,
         "application_commit": commit,
         "source_tree": tree,
         "runtime_image_verified": False,
@@ -172,37 +256,38 @@ def capture_configuration(source, archive, values):
         "runtime_settings": public_settings(values),
         "files": sorted(records, key=lambda item: item["path"]),
     }
+    if prefix:
+        snapshot["application_root"] = prefix
     validate_configuration(archive, snapshot)
     return snapshot
 
 
 def validate_configuration(archive, snapshot):
     archive = Path(archive).resolve()
+    require(isinstance(snapshot, dict), "configuration metadata fields invalid")
+    version = snapshot.get("version")
     require(
-        isinstance(snapshot, dict)
-        and set(snapshot)
-        == {
-            "version",
-            "application_commit",
-            "source_tree",
-            "runtime_image_verified",
-            "provenance",
-            "runtime_settings",
-            "files",
-        },
-        "configuration metadata fields invalid",
+        type(version) is int and version in (1, 2),
+        "configuration source identity invalid",
     )
+    expected_fields = set(BASE_FIELDS)
+    if version == 2:
+        expected_fields.add("application_root")
+    require(set(snapshot) == expected_fields, "configuration metadata fields invalid")
     require(
         snapshot["runtime_image_verified"] is False and snapshot["provenance"] == PROVENANCE,
         "configuration source provenance invalid",
     )
     require(
-        type(snapshot.get("version")) is int
-        and snapshot["version"] == 1
-        and re.fullmatch("[0-9a-f]{40}", snapshot.get("application_commit", ""))
+        re.fullmatch("[0-9a-f]{40}", snapshot.get("application_commit", ""))
         and re.fullmatch("[0-9a-f]{40}", snapshot.get("source_tree", "")),
         "configuration source identity invalid",
     )
+    if version == 2:
+        require(
+            safe_prefix(snapshot["application_root"]),
+            "configuration application root prefix invalid",
+        )
     settings = snapshot.get("runtime_settings", {})
     require(
         settings == public_settings(settings),

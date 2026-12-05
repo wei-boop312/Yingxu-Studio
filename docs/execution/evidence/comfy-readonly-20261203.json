@@ -1,0 +1,169 @@
+{
+  "case_id": "A18",
+  "task_id": "T04-01",
+  "commit_sha": "229ceb896ffea23fd15a9d06d963ed94b0096b80",
+  "started_at": "2026-12-03T00:21:15.798353+08:00",
+  "environment_id": "user-opened-local-ComfyUI-127.0.0.1-8188",
+  "verification_level": "live-host-read-only",
+  "fixture_manifest_hash": "6719696e4ff8a4ce077a64e36134ab2b4de60a507e035b9e122894989971f914",
+  "expected": "Explicit target version, node/model capabilities and missing resources are recorded; inference remains closed until full target acceptance.",
+  "observed": {
+    "observed_at": "2026-12-03T00:21:15.798353+08:00",
+    "scope": "explicitly authorized read-only GET /system_stats and /object_info; no project imports or execution",
+    "target": "http://127.0.0.1:8188",
+    "ui_desktop_version": "1.2.3",
+    "server_version": "0.46.0",
+    "node_count": 1526,
+    "devices": [
+      {
+        "type": "cuda",
+        "vram_total": 8585216000,
+        "vram_free_at_observation": 7451181056
+      }
+    ],
+    "object_info_sha256": "235e140cd9a4ce9e977c2abb8e0ea11e7fed2759c060589d2992865312ad837e",
+    "required_nodes": [
+      {
+        "capability": "image_loader",
+        "node": "LoadImage",
+        "present": true
+      },
+      {
+        "capability": "diffusion_loader",
+        "node": "UNETLoader",
+        "present": true
+      },
+      {
+        "capability": "clip_loader",
+        "node": "CLIPLoader",
+        "present": true
+      },
+      {
+        "capability": "vae_loader",
+        "node": "VAELoader",
+        "present": true
+      },
+      {
+        "capability": "text_encoder",
+        "node": "CLIPTextEncode",
+        "present": true
+      },
+      {
+        "capability": "image_scale",
+        "node": "ImageScaleToTotalPixels",
+        "present": true
+      },
+      {
+        "capability": "image_size",
+        "node": "GetImageSize",
+        "present": true
+      },
+      {
+        "capability": "vae_encode",
+        "node": "VAEEncode",
+        "present": true
+      },
+      {
+        "capability": "reference_latent",
+        "node": "ReferenceLatent",
+        "present": true
+      },
+      {
+        "capability": "zero_conditioning",
+        "node": "ConditioningZeroOut",
+        "present": true
+      },
+      {
+        "capability": "latent",
+        "node": "EmptyFlux2LatentImage",
+        "present": true
+      },
+      {
+        "capability": "scheduler",
+        "node": "Flux2Scheduler",
+        "present": true
+      },
+      {
+        "capability": "noise",
+        "node": "RandomNoise",
+        "present": true
+      },
+      {
+        "capability": "sampler_select",
+        "node": "KSamplerSelect",
+        "present": true
+      },
+      {
+        "capability": "guider",
+        "node": "CFGGuider",
+        "present": true
+      },
+      {
+        "capability": "sampler",
+        "node": "SamplerCustomAdvanced",
+        "present": true
+      },
+      {
+        "capability": "vae_decode",
+        "node": "VAEDecode",
+        "present": true
+      },
+      {
+        "capability": "image_saver",
+        "node": "SaveImage",
+        "present": true
+      }
+    ],
+    "required_models": [
+      {
+        "loader": "UNETLoader",
+        "field": "unet_name",
+        "expected": "flux-2-klein-4b-fp8.safetensors",
+        "present": true,
+        "registered_count": 5,
+        "related_registered": [
+          "flux-2-klein-4b-fp8.safetensors"
+        ]
+      },
+      {
+        "loader": "CLIPLoader",
+        "field": "clip_name",
+        "expected": "qwen_3_4b.safetensors",
+        "present": true,
+        "registered_count": 5,
+        "related_registered": [
+          "qwen_3_4b.safetensors"
+        ]
+      },
+      {
+        "loader": "VAELoader",
+        "field": "vae_name",
+        "expected": "flux2-vae-klein4b-apache2.safetensors",
+        "present": false,
+        "registered_count": 7,
+        "related_registered": [
+          "flux2-vae.safetensors"
+        ]
+      }
+    ],
+    "missing_nodes": [],
+    "profile_version_policy": "unverified",
+    "ready_for_inference": false,
+    "real_model_execution": false,
+    "post_requests": 0,
+    "model_byte_identity": "unknown; registry names only",
+    "limitations": [
+      "No workflow submitted, no upload/readback, no model loading, no product quality acceptance.",
+      "Version policy remains unverified; presence alone does not establish compatibility."
+    ]
+  },
+  "result": "BLOCKED",
+  "artifact_refs": [
+    "docs/execution/evidence/comfy-readonly-20261203.json",
+    "docs/examples/studio-comfy-flux2-profile.json"
+  ],
+  "authorization": "User explicitly authorized reading address from the opened UI and read-only diagnosis; GET /system_stats and /object_info only.",
+  "reason": "Read-only inventory succeeded; candidate VAE name absent and profile version policy unverified; production diagnosis/submit chain and model byte identities not verified.",
+  "raw_responses": "Retained privately outside Git; no raw system argv, machine paths or unrelated model lists published.",
+  "gates_signed": []
+}

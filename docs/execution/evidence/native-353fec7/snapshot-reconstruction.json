@@ -1,0 +1,75 @@
+{
+  "artifact_refs": [
+    "work/ci-public/native-integration.log",
+    "work/ci-public/m2-evidence/snapshot-reconstruction.json"
+  ],
+  "assertion": {
+    "all_passed": true,
+    "checked": true,
+    "checks": [
+      {
+        "actual": [
+          "5701314f-2af2-4f09-8646-e3836a69bf20"
+        ],
+        "expected": [
+          "5701314f-2af2-4f09-8646-e3836a69bf20"
+        ],
+        "name": "only_dependent_slot_impacted",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "expected": true,
+        "name": "dependent_stale",
+        "ok": true
+      },
+      {
+        "actual": false,
+        "expected": false,
+        "name": "unrelated_unchanged",
+        "ok": true
+      },
+      {
+        "actual": "4e16d81c-eac4-4e99-8e02-0a6750103cb8",
+        "expected": "4e16d81c-eac4-4e99-8e02-0a6750103cb8",
+        "name": "frozen_fact_retained",
+        "ok": true
+      },
+      {
+        "actual": "f5de31b5-4a67-484f-86b9-10d6e79f53dd",
+        "expected": "f5de31b5-4a67-484f-86b9-10d6e79f53dd",
+        "name": "frozen_plan_retained",
+        "ok": true
+      }
+    ]
+  },
+  "case_id": "A11",
+  "commit_sha": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "coverage": "named assertions only; task and gate acceptance not inferred",
+  "environment_id": "native-pg-mq-s3",
+  "evidence_name": "snapshot-reconstruction.json",
+  "expected": "修改一项事实，只标记相关图号待复核，旧快照可重建。",
+  "expected_source": "docs/execution/tasks.json T02-05; related A11",
+  "fixture_manifest_hash": "91bf48f62a7da012119fa5ae5c80c066ff3cfad8c3a61dc8ccac00802a651d1c",
+  "limitations": [
+    "Appearance fact revision only; dimensions/interfaces and optimistic-write conflicts require separate observations."
+  ],
+  "observed": {
+    "dependent_slot_id": "5701314f-2af2-4f09-8646-e3836a69bf20",
+    "dependent_stale": true,
+    "frozen_fact_id": "4e16d81c-eac4-4e99-8e02-0a6750103cb8",
+    "impacted_slot_ids": [
+      "5701314f-2af2-4f09-8646-e3836a69bf20"
+    ],
+    "original_fact_id": "4e16d81c-eac4-4e99-8e02-0a6750103cb8",
+    "original_plan_id": "f5de31b5-4a67-484f-86b9-10d6e79f53dd",
+    "retained_plan_id": "f5de31b5-4a67-484f-86b9-10d6e79f53dd",
+    "unrelated_stale": false
+  },
+  "related_case_ids": [],
+  "result": "PASS",
+  "run_id": "a2ab9653d8164fc4b8fb63f340bc3d2b",
+  "started_at": "2026-12-02T16:31:50.767755+00:00",
+  "task_id": "T02-05",
+  "verification_level": "L3"
+}

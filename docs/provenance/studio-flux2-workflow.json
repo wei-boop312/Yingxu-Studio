@@ -1,0 +1,18 @@
+{
+  "subgraph": "7b34ab90-36f9-45ba-a665-71d418f0df18",
+  "status": "IMPLEMENTED_NOT_EXECUTED",
+  "upstream_path": "templates/image_flux2_klein_image_edit_4b_distilled.json",
+  "license_sha256": "5dccd61c80c847cd6b22fa98124010163ab8646e573557a16a5cae31122f2056",
+  "upstream_sha256": "a0438212372e761eeca0b6ebf9d4f9323777803d0eeb7af6000bf090cb9eada5",
+  "license_file": "studio-flux2-upstream-LICENSE.txt",
+  "revision": "e0f557447323530e50be99fc3b2208a275d9ae78",
+  "adaptation": "Rebuilt pinned single-reference UI subgraph as a constrained API graph; frozen product input/prompt, operator-bound model/sampling parameters, one owned SaveImage output. Shared registry validates supplied live capabilities before submission.",
+  "repository": "https://github.com/Comfy-Org/workflow_templates",
+  "limitations": [
+    "No host execution or byte/model quality claim",
+    "Example version policy deliberately unverified and disabled",
+    "Workflow license does not license model weights; VAE provenance approval remains required",
+    "No multi-reference SKU mixing; only the frozen selected product source is passed"
+  ],
+  "license": "MIT"
+}

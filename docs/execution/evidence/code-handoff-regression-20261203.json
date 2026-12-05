@@ -1,0 +1,227 @@
+{
+  "result": "PASS",
+  "scope": "Current code batch, offline/synthetic business checks only; no new image inference, provider call or product-quality approval",
+  "base_commit": "01a3b6f9405e3b446958dcaaf2b1fce7e9b1f854",
+  "working_tree_changes": true,
+  "observed_at": "2026-12-02T18:17:36.189366+00:00",
+  "python": "3.14.6",
+  "tests": {
+    "commerce_unit": 293,
+    "commerce_contract": 149,
+    "architect_python": 382,
+    "architect_node_suites": 2,
+    "native_studio": 14,
+    "production_browser_business_flow": 1,
+    "production_browser_mock_execution": 1,
+    "local_config_focused": 6
+  },
+  "native_service_scope": "owned-native-PG-MQ-S3; not real model or production acceptance",
+  "static": {
+    "commit": "01a3b6f9405e3b446958dcaaf2b1fce7e9b1f854",
+    "observed_at": "2026-12-02T18:12:46.164087+00:00",
+    "paid_calls": 0,
+    "implementation_dirty": true,
+    "result": "PASS",
+    "format_lint_scope": [
+      "src",
+      "scripts",
+      "tests",
+      "migrations"
+    ],
+    "type_scope": [
+      "src/visual_platform",
+      "scripts"
+    ],
+    "type_mode": "check_untyped_defs; not strict annotation completeness; only listed untyped third-party imports exempt",
+    "versions": {
+      "ruff": "0.17.5",
+      "mypy": "2.4.1"
+    },
+    "steps": [
+      {
+        "name": "ruff-format",
+        "exit_code": 0
+      },
+      {
+        "name": "ruff-lint",
+        "exit_code": 0
+      },
+      {
+        "name": "mypy-linux",
+        "exit_code": 0,
+        "checked_files": 159
+      },
+      {
+        "name": "mypy-win32",
+        "exit_code": 0,
+        "checked_files": 159
+      }
+    ]
+  },
+  "frontend_build": {
+    "typescript": "PASS",
+    "production_vite_build": "PASS",
+    "warnings": [
+      "Existing large chunk warning",
+      "Dependency use-client directives warnings"
+    ],
+    "files": [
+      {
+        "path": "assets/index-CcmAZ_kT.js",
+        "sha256": "0f6cc6810bd7a785c623420f1350720c45ec467c2f28b8c1ec4ca3df7d396cd5"
+      },
+      {
+        "path": "assets/index-FrPsIMrN.css",
+        "sha256": "78e5368f931991f406786c59cfdf8acd4128ffddbed85ace989b914dda932eb7"
+      },
+      {
+        "path": "index.html",
+        "sha256": "aac7137d8d44fbaea4fa00afe7bca0551a51a3f7bab516f357853eead8a9da13"
+      }
+    ]
+  },
+  "implementation_files": [
+    {
+      "path": "apps/commerce/apps/web/e2e/studio-execution.spec.ts",
+      "sha256": "2adbe1d1c6f177a316df037967055e87586e26e247355c8884bd51ba3386fee5"
+    },
+    {
+      "path": "apps/commerce/apps/web/e2e/studio.spec.ts",
+      "sha256": "571635992605114b5662374f1f14ae479573df8d84b77c780f49ac4ea444ea06"
+    },
+    {
+      "path": "apps/commerce/apps/web/src/studio/StudioSuite.tsx",
+      "sha256": "103889228e8c5958f20de84275bc94b46dd22612d5e1ece7ed5b6b11705f68a3"
+    },
+    {
+      "path": "apps/commerce/apps/web/src/studio/types.ts",
+      "sha256": "b486a47c8999a4558b39e403dcaaa72c5ee768293008448697159d36e3ca3f8f"
+    },
+    {
+      "path": "apps/commerce/scripts/studio_comfy_profile.py",
+      "sha256": "34986e8593a629def136d8395f32ab131acc2acc19776d9514cc4f8a4aec781c"
+    },
+    {
+      "path": "apps/commerce/src/visual_platform/api/studio_outputs.py",
+      "sha256": "493bb96f411a8890ec374ee2adffb4fdbddf7bf58a3b146596947af05073adc4"
+    },
+    {
+      "path": "apps/commerce/src/visual_platform/api/studio_projects.py",
+      "sha256": "8ce139f26bab3af2d1b104c70563f73e6ad52e5043dcea581d8e4e8e121b5ca3"
+    },
+    {
+      "path": "apps/commerce/src/visual_platform/domain/studio/contracts.py",
+      "sha256": "ce0eeb1802b7e4475a6a5c4814782529104cf2a715d402b09f2e5bb3e3cc5b8a"
+    },
+    {
+      "path": "apps/commerce/src/visual_platform/services/studio_files.py",
+      "sha256": "5b70845d85d84651fd49ec253c0309798ae54c6bd09d32c0d282c4468e264214"
+    },
+    {
+      "path": "apps/commerce/src/visual_platform/services/studio_local_config.py",
+      "sha256": "e1a00384b8823dce7bf3777e1fc8e7e6eb7fdf41840885f3e9bc6fa6b03178e1"
+    },
+    {
+      "path": "apps/commerce/tests/integration/test_studio.py",
+      "sha256": "0d9a9b29d3fbb4f377e0d9934150d81a986ee2a08eda8287c35a40f32e82df47"
+    },
+    {
+      "path": "apps/commerce/tests/unit/test_config_backup.py",
+      "sha256": "3c85ec731a7927483460b122dc26d57a6ccbfabcb3de02b8ed85819ba04bcab7"
+    },
+    {
+      "path": "apps/commerce/tests/unit/test_studio_files.py",
+      "sha256": "62cd2ddc0529108a30a03f9d3967b91cda9240dae0493c39ff29e7618c6dbac6"
+    },
+    {
+      "path": "apps/commerce/tests/unit/test_studio_local_config.py",
+      "sha256": "12b6fcc06a51bf180c770152dbb5f9db6d99c9050bca01f55b4bdfd819983b8f"
+    }
+  ],
+  "log_sha256": {
+    "code-final-unit.log": "d1215c2f5d75bdec462af55a0374035716b58dd3cfbffa789f7d75a21806ada4",
+    "code-final-contracts.log": "b6be0544199f4cb796234f1157ae32db63d8722b94e2684942452bf50ca52c8d",
+    "code-final-architect.log": "3fb86b58d44fb5f065c1904fe89161b8c90d246277c8c93cd3bbc32e2aef243e",
+    "code-final-static-fixed.log": "80d624f944c38bca79b722a9e68850a5d84c4d5db33df2d6ab09b7f2d4a00241",
+    "slot-use-browser-fixed.log": "11e0817127db69a9f713c282bff408b89cf9e9ac196af7dad4ef5cf039dc953f",
+    "code-final-browser-native.log": "58c3e55fc03807ccb0e67f2313acfbb694700f3b79b83789746c8223c8ad7bf8",
+    "local-config-unit.log": "9e4e468545e65a542facb534960dc2f9297c5319f98ced055cc61ed5150fa1ba"
+  },
+  "private_browser_artifacts": [
+    {
+      "name": "browser-studio-case-reuse.png",
+      "sha256": "c7f45909cf2ba13e185625b44c93dad09b1849a39d8e3d94d3149201846d937d",
+      "bytes": 132584,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "browser-studio-complete-delivery.png",
+      "sha256": "021bdfbfde2b7d504342a7363f0036c0b96290e813b4d8a28f9389ec875c7efd",
+      "bytes": 148806,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "browser-studio-execution-unknown-mock.png",
+      "sha256": "dc1cca05c4a7ce6d27b0467b843c4dd6e4e9b84f0b882ae6ff031179712c2dbf",
+      "bytes": 124672,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "browser-studio-mobile.png",
+      "sha256": "463045f6a9ad4e4846634fed04c7013b6b24c9b0db7f88f7f39e34a46c06f1a7",
+      "bytes": 92340,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "browser-studio-partial-delivery.png",
+      "sha256": "41ff48ec84bb1ebaac3834f1ebc4cf45ea8e9b3985c303a9a3ee782fe7df6c98",
+      "bytes": 135467,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "browser-studio-plan-desktop.png",
+      "sha256": "3798d81e10ed225a047c56e2170e28078da723d856fbfc8038d450e9b8dc5fd5",
+      "bytes": 133908,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "studio-case-browser.json",
+      "sha256": "cd911e985114db06bcecb9edf223be84fc29c28e445dc0ca77a6ce5494cc6b5d",
+      "bytes": 412,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "studio-execution-ui-mock.json",
+      "sha256": "8003417c1a52efe8c2634d2765870357ec35304b4e96de044845620d1e8ead2a",
+      "bytes": 442,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "synthetic-studio-complete.zip",
+      "sha256": "8a528630dd65fa30c8f2bcd957a48bcf6e6d940dc822dad860da2ce8249a7302",
+      "bytes": 334471,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    },
+    {
+      "name": "synthetic-studio-partial.zip",
+      "sha256": "599d02b9dff858662eb70c2ec206474e47960627495dc484592ea6d04753e9b4",
+      "bytes": 268131,
+      "scope": "synthetic business/browser artifact, not real V3 quality"
+    }
+  ],
+  "generation_posts": 0,
+  "paid_calls": 0,
+  "execution_confirmation_enabled": false,
+  "all_project_gates_passed": false,
+  "gates_signed": [],
+  "preceding_remote_ci": {
+    "source_head": "01a3b6f9405e3b446958dcaaf2b1fce7e9b1f854",
+    "run_id": 46935714251,
+    "native_job": 143656722058,
+    "native_result": "PASS",
+    "offline_job": 143656722360,
+    "offline_result": "FAIL_FORMAT_ONLY",
+    "verified_failure_file": "apps/commerce/tests/unit/test_config_backup.py",
+    "current_workspace_fix": "Formatted file and full static suite PASS; preceding CI is not acceptance of new per-image-use/configuration code"
+  }
+}

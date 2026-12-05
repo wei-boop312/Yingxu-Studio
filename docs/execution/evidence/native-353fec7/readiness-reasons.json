@@ -1,0 +1,128 @@
+{
+  "artifact_refs": [
+    "work/ci-public/native-integration.log",
+    "work/ci-public/m2-evidence/readiness-reasons.json"
+  ],
+  "assertion": {
+    "all_passed": true,
+    "checked": true,
+    "checks": [
+      {
+        "actual": [
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "missing",
+          "missing"
+        ],
+        "expected": [
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "ready",
+          "missing",
+          "missing"
+        ],
+        "name": "per_slot_readiness",
+        "ok": true
+      },
+      {
+        "actual": [
+          409,
+          409,
+          201
+        ],
+        "expected": [
+          409,
+          409,
+          201
+        ],
+        "name": "plan_gates",
+        "ok": true
+      }
+    ]
+  },
+  "case_id": "A08",
+  "commit_sha": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "coverage": "named assertions only; task and gate acceptance not inferred",
+  "environment_id": "native-pg-mq-s3",
+  "evidence_name": "readiness-reasons.json",
+  "expected": "09/10缺证据时不可策划，01—08可继续；保存实际待补原因。",
+  "expected_source": "docs/execution/tasks.json T02-04; related A08",
+  "fixture_manifest_hash": "91bf48f62a7da012119fa5ae5c80c066ff3cfad8c3a61dc8ccac00802a651d1c",
+  "limitations": [
+    "Synthetic product; does not establish V3 evidence completeness or image quality."
+  ],
+  "observed": {
+    "image_use": "GALLERY",
+    "language": "de",
+    "marketplace": "DE",
+    "plan_statuses": [
+      409,
+      409,
+      201
+    ],
+    "readiness": [
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [],
+        "status": "ready"
+      },
+      {
+        "reasons": [
+          "fact:dimensions"
+        ],
+        "status": "missing"
+      },
+      {
+        "reasons": [
+          "fact:package_list",
+          "reference:package_visual"
+        ],
+        "status": "missing"
+      }
+    ]
+  },
+  "related_case_ids": [],
+  "result": "PASS",
+  "run_id": "a2ab9653d8164fc4b8fb63f340bc3d2b",
+  "started_at": "2026-12-02T16:31:50.767755+00:00",
+  "task_id": "T02-04",
+  "verification_level": "L3"
+}

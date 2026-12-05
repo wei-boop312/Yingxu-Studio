@@ -1,0 +1,45 @@
+{
+  "artifact_refs": [
+    "work/ci-public/native-integration.log",
+    "work/ci-public/m2-evidence/unknown-face-cases.json"
+  ],
+  "assertion": {
+    "all_passed": true,
+    "checked": true,
+    "checks": [
+      {
+        "actual": 422,
+        "expected": 422,
+        "name": "unseen_bottom_rejected",
+        "ok": true
+      },
+      {
+        "actual": 422,
+        "expected": 422,
+        "name": "foreign_reference_rejected",
+        "ok": true
+      }
+    ]
+  },
+  "case_id": "A08",
+  "commit_sha": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "coverage": "named assertions only; task and gate acceptance not inferred",
+  "environment_id": "native-pg-mq-s3",
+  "evidence_name": "unknown-face-cases.json",
+  "expected": "未确认的底面不能进入允许角度；不可借用其他SKU参考。",
+  "expected_source": "docs/execution/tasks.json T02-03; related A08",
+  "fixture_manifest_hash": "91bf48f62a7da012119fa5ae5c80c066ff3cfad8c3a61dc8ccac00802a651d1c",
+  "limitations": [
+    "No real V3 inference. Conflicting dimensions and unevidenced accessories require separate observations."
+  ],
+  "observed": {
+    "cross_sku_plan_status": 422,
+    "unknown_face_plan_status": 422
+  },
+  "related_case_ids": [],
+  "result": "PASS",
+  "run_id": "a2ab9653d8164fc4b8fb63f340bc3d2b",
+  "started_at": "2026-12-02T16:31:50.767755+00:00",
+  "task_id": "T02-03",
+  "verification_level": "L3"
+}

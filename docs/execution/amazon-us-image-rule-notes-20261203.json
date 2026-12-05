@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-02T18:14:15.128176+00:00",
+  "marketplace": "US",
+  "language": "en",
+  "category": "Electronics; category-specific image guide not verified",
+  "status": "PARTIAL_GENERAL_REFERENCE_NOT_PLATFORM_APPROVAL",
+  "access": "Official search-index excerpts were readable; direct help URLs returned JavaScript/sign-in shells. No authenticated Seller Central category approval observed.",
+  "sources": [
+    {
+      "url": "https://sellercentral.amazon.com/gp/help/external/G1881?language=en_US",
+      "title": "Product image requirements",
+      "observed_general_rules": [
+        "Accurate realistic product identity, scale, quantity and color",
+        "Main image shows complete product once; pure white background",
+        "Main image product fill guidance is 85 percent",
+        "Only product and included accessories; no invented packaging or quantities"
+      ]
+    },
+    {
+      "url": "https://sellercentral.amazon.com/help/hub/reference/external/G200216080?locale=en-US.",
+      "title": "Add product images and video \u2014 United States",
+      "observed_general_rules": [
+        "Main image differs from additional images; additional images may show use, environments, angles and features",
+        "Recommends six images and one video; this is not proof ten project files will all be displayed"
+      ]
+    }
+  ],
+  "internal_output_spec": {
+    "width": 1600,
+    "height": 1600,
+    "format": "jpeg",
+    "color_space": "sRGB",
+    "max_bytes_exclusive": 3000000,
+    "basis": "Internal configurable commercial starting point, not a claimed complete Amazon category rule",
+    "max_bytes": 2999999
+  },
+  "gates_signed": []
+}

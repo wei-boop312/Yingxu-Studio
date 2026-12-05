@@ -1,0 +1,113 @@
+{
+  "result": "PASS",
+  "commit": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "observed_at": "2026-12-02T16:40:40.027648+00:00",
+  "archive_probe_log": "work/ci-restore-921c1d72f84b49d58b74a8e21b3e9826/logs/prepare.log",
+  "paid_calls": 0,
+  "scope": "cold independent Docker PG/S3 restore using native PG tools; offline Fake only; no deployment",
+  "stage": "verified",
+  "restore": {
+    "backup_id": "d626e4c1-fbb2-4d88-b1c1-13ccca94952d",
+    "restore_id": "97627c4c-68a8-4fe8-afb0-61df2bf9006c",
+    "started_at": "2026-12-02T16:40:50.573388+00:00",
+    "finished_at": "2026-12-02T16:41:00.125346+00:00",
+    "snapshot_at": "2026-12-02T16:40:45.674776+00:00",
+    "table_count": 61,
+    "object_references_verified": 106,
+    "fake_files_restored": 39,
+    "database_exact_before_recovery_guards": true,
+    "function_owners_preserved": true,
+    "old_logins_restored_as_nologin": true,
+    "sessions_revoked": true,
+    "provider_budgets_revoked": 1,
+    "live_provider_policies_revoked": 0,
+    "quarantined_tasks": 5,
+    "before_invariants": {
+      "bad_wallets": 0,
+      "bad_ledger_totals": 0,
+      "duplicate_terminal_settlements": 0
+    },
+    "after_invariants": {
+      "bad_wallets": 0,
+      "bad_ledger_totals": 0,
+      "duplicate_terminal_settlements": 0
+    },
+    "schema_head": "0076",
+    "configuration_restore": {
+      "application_commit": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+      "files_verified": 24,
+      "snapshot_sha256": "fdc1748f5c788de733a5c691feaa4876367fd42511cad9929c2acb4d0179dd75",
+      "status": "verified_snapshot_restored",
+      "applied_to_runtime": false
+    },
+    "verification": {
+      "studio_execution_restore": {
+        "receipt_sha256": "e8134e7b25e6636ab752705cecbb75d9baf5c948e9fceb73ef1c0863827c1308",
+        "receipt_bytes": 122,
+        "unknown_marker_preserved": true,
+        "operator_note_preserved": true,
+        "real_model_execution": false
+      },
+      "api_ready": true,
+      "old_access_rejected": true,
+      "post_snapshot_marker_absent": true,
+      "completed_report_review_and_download_hash_preserved": true,
+      "pixel_protection_preserved": true,
+      "supplier_price_archive_preserved": true,
+      "dual_bailian_metadata_and_price_evidence_preserved_without_execution": true,
+      "provider_budget_revoked_before_new_intent": true,
+      "unit_limits_preserved_without_cross_unit_total": true,
+      "detection_archive_preserved_without_local_files": true,
+      "generation_wire_archive_preserved_without_local_files": true,
+      "qwen_query_meter_and_protected_final_preserved_without_local_files": true,
+      "detection_wire_and_sdk_response_preserved": true,
+      "bill_fixture_evidence_preserved_not_settled": true,
+      "recheck_receipt_replayed_after_independent_restore": true,
+      "runtime_configuration_and_quote_preserved_without_local_files": true,
+      "runtime_revocation_preserved_and_new_quote_blocked": true,
+      "five_fixture_tasks_quarantined": true,
+      "cost_estimate_history_and_review_block_preserved": true,
+      "detection_delivery_requires_new_review_after_restore": true,
+      "detection_supplier_unknown_and_final_hash_preserved": true,
+      "detection_delivery_one_charge": true,
+      "unknown_and_queued_cannot_submit": true,
+      "known_id_recovered_without_new_generate": true,
+      "balance_at_snapshot": {
+        "available": 88,
+        "reserved": 80,
+        "funded_total": 200,
+        "spent_total": 32
+      },
+      "balance_after_two_safe_recoveries": {
+        "available": 88,
+        "reserved": 48,
+        "funded_total": 200,
+        "spent_total": 64
+      },
+      "verified_at": "2026-12-02T16:41:04.089997+00:00"
+    },
+    "base_commit": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+    "paid_calls": 0,
+    "backup_format": 2,
+    "timing": {
+      "rto_seconds": 16.632549098000027,
+      "snapshot_age_seconds_at_recovery_start": 2.164715,
+      "backup_seconds": 0.757226,
+      "objectives": {
+        "scope": "initial_rehearsal",
+        "target_document_sha256": "37c82a14debb5e7f9d8e5c4cdaad0ed004b5b496bd4e10adbcca40e2063d12f9",
+        "target_source": "docs/specification/PROJECT_PLAN.md#13",
+        "target_source_sha256": "d74c99ebc7bae74fc7187d10e2f194967d985fe18b11fdf94e8c8910d602fabb",
+        "rpo_target_seconds": 86400,
+        "rto_target_seconds": 14400,
+        "rehearsal_rpo_met": true,
+        "rehearsal_rto_met": true,
+        "rpo_measurement": "snapshot age at recovery start; single rehearsal only",
+        "production_backup_cadence_verified": false,
+        "production_sla_verified": false
+      }
+    }
+  },
+  "source_fixture_cleanup": true,
+  "destination_containers_removed": true
+}

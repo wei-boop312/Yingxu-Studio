@@ -253,6 +253,26 @@ def object_references(c, bucket):
                     "mime": "application/octet-stream",
                 }
             )
+    # Private, immutable Studio execution receipts (submission/history/
+    # environment/output). Guard with to_regclass so a pre-0075 isolated
+    # database restore still works. These are required, not optional.
+    if required_row(c.execute("SELECT to_regclass('app.studio_execution_receipts')"))[0]:
+        for row in c.execute(
+            "SELECT id,bucket,object_key,storage_version_id,sha256,byte_size,mime "
+            "FROM app.studio_execution_receipts"
+        ):
+            rows.append(
+                {
+                    "kind": "studio_execution_receipt",
+                    "id": str(row[0]),
+                    "bucket": row[1],
+                    "key": row[2],
+                    "version": row[3],
+                    "sha256": row[4],
+                    "size": row[5],
+                    "mime": row[6],
+                }
+            )
     for row in c.execute(
         "SELECT id,temp_key,expected_mime,expected_size FROM app.upload_intents WHERE status IN ('pending','validating')"
     ):
@@ -606,6 +626,14 @@ def restore_database(
                 elif obj["kind"] == "supplier_bill_evidence":
                     c.execute(
                         "UPDATE ops.supplier_bill_reviews SET evidence_storage_version_id=%s WHERE id=%s",
+                        (version, obj["id"]),
+                    )
+                elif obj["kind"] == "studio_execution_receipt":
+                    # Receipts are normally immutable, but restore runs under
+                    # session_replication_role=replica, keeping the row hash and
+                    # the restored object version consistent.
+                    c.execute(
+                        "UPDATE app.studio_execution_receipts SET storage_version_id=%s WHERE id=%s",
                         (version, obj["id"]),
                     )
             c.execute("SET LOCAL session_replication_role=origin")

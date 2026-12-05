@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from restore_dual_bailian_fixture import prepare_dual_bailian_restore, verify_dual_bailian_restore
 from restore_protocol_fixture import run_cost_review_fixture
 from restore_qwen_fixture import prepare_qwen_restore, verify_qwen_restore
+from restore_studio_fixture import prepare_studio_restore, verify_studio_restore
 
 from visual_platform.api.main import create_app
 from visual_platform.core.identity import hash_password
@@ -384,6 +385,15 @@ if args.command == "prepare":
         )
         require(complete.status_code == 200, "drill normalize failed")
         source = complete.json()
+        state["studio_execution_restore"] = prepare_studio_restore(
+            client,
+            headers,
+            settings,
+            profile["WORKER_DATABASE_URL"],
+            uid,
+            state["product_id"],
+            source["version_id"],
+        )
         appearance = client.post(
             "/api/v1/products/" + state["product_id"] + "/appearances",
             json={"name": "restore appearance", "config": {"colors": ["red"]}},
@@ -1301,6 +1311,9 @@ elif args.command == "verify":
     verify_qwen_restore(profile, settings, state["qwen_restore"])
     verify_dual_bailian_restore(profile, settings, state["dual_bailian_restore"])
     result["verification"] = {
+        "studio_execution_restore": verify_studio_restore(
+            state["studio_execution_restore"], settings
+        ),
         "api_ready": True,
         "old_access_rejected": True,
         "post_snapshot_marker_absent": True,

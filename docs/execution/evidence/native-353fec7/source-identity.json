@@ -1,0 +1,58 @@
+{
+  "source_head": "353fec70aa195452edbd271d3f03c0097eaaa716",
+  "runner_merge": "a00ae8e913b2a53715f70f589b1c5de7f5f838b3",
+  "verified_parents": [
+    "7a8d866b770d210d64cc69b8036537cb33363d51",
+    "353fec70aa195452edbd271d3f03c0097eaaa716"
+  ],
+  "run": 46926220171,
+  "native_job": 143621666649,
+  "artifact": 15629764785,
+  "artifact_sha256": "925e0ec24a46b0c5dd7bb48b595ee17e0095f96b51691ab7dcaf6dab223d557a",
+  "validated_reports": [
+    {
+      "name": "market-language-contracts.json",
+      "checks": 1,
+      "case": "A10",
+      "task": "T02-04"
+    },
+    {
+      "name": "optimistic-update.json",
+      "checks": 4,
+      "case": "A11",
+      "task": "T02-05"
+    },
+    {
+      "name": "ownership-rls.json",
+      "checks": 3,
+      "case": "A06",
+      "task": "T02-01"
+    },
+    {
+      "name": "readiness-reasons.json",
+      "checks": 2,
+      "case": "A08",
+      "task": "T02-04"
+    },
+    {
+      "name": "revision-impact.json",
+      "checks": 5,
+      "case": "A11",
+      "task": "T02-05"
+    },
+    {
+      "name": "snapshot-reconstruction.json",
+      "checks": 5,
+      "case": "A11",
+      "task": "T02-05"
+    },
+    {
+      "name": "unknown-face-cases.json",
+      "checks": 2,
+      "case": "A08",
+      "task": "T02-03"
+    }
+  ],
+  "scope": "Source353fec7 synthetic rules, real service/browser reuse and independent cold restore; not current-head or actual V3 backup/quality acceptance",
+  "gates_signed": []
+}

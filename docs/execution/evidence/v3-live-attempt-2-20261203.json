@@ -1,0 +1,117 @@
+{
+  "case_id": "A21",
+  "related_case_ids": [
+    "A13",
+    "A20"
+  ],
+  "task_id": "T04-04",
+  "commit_sha": "7c3550489259fabbc45417dfece630d9ac05d56d",
+  "started_at": "2026-12-03T00:46:27.57397+08:00",
+  "environment_id": "owned-local-PG-MQ-S3-API-and-ComfyUI-0.46.0",
+  "verification_level": "real-single-prompt-inference-and-read-only-recovery",
+  "fixture_manifest_hash": "88424a019d1398a268acd6e154ce10663e005a4bfa4c56dafb988bbd3273874a",
+  "expected": "The one authorized real V3 intent maps to an accepted prompt, actual output bytes, immutable candidate and review; success does not confer delivery eligibility.",
+  "observed": {
+    "intent_id": "62cb6bcd-60fd-56cc-b101-d19fa40afa5b",
+    "previous_intent_id": "50f03629-460b-5aa9-8c24-34fef6d487fd",
+    "prompt_id": "1add71f0-f319-5769-8b25-2b8d6fff75a1",
+    "output_id": "9c5830c4-a9e5-5e4f-ab89-26534d365a8a",
+    "marketplace": "US",
+    "language": "en",
+    "allowed_faces": [
+      "TOP"
+    ],
+    "original_source_sha256": "88424a019d1398a268acd6e154ce10663e005a4bfa4c56dafb988bbd3273874a",
+    "canonical_source_sha256": "6b113d530296adeff6748a5030205557a9fd206d76ba19dbd44abf4925088a78",
+    "model_bindings": [
+      "flux-2-klein-4b-fp8.safetensors",
+      "qwen_3_4b.safetensors",
+      "flux2-vae-klein4b-apache2.safetensors"
+    ],
+    "steps": 4,
+    "host_reported_execution_duration_ms": 29763,
+    "host_status": "success",
+    "host_completed": true,
+    "host_prompt_post_count": 1,
+    "recovery_host_post_count": 0,
+    "output_nodes": [
+      "19"
+    ],
+    "host_original_dimensions": [
+      1024,
+      1024
+    ],
+    "candidate_dimensions": [
+      768,
+      768
+    ],
+    "candidate_bytes": 540387,
+    "host_original_sha256": "306c56134d6a723c326cbdfc99d0818c113222a76bbca61688a44daf468d78ee",
+    "candidate_sha256": "61cadfdfe0341262029a92fe58061b724fe617fef2071480285e0467f1734013",
+    "intent_status": "succeeded",
+    "review": {
+      "output_id": "9c5830c4-a9e5-5e4f-ab89-26534d365a8a",
+      "candidate_sha256": "61cadfdfe0341262029a92fe58061b724fe617fef2071480285e0467f1734013",
+      "review": {
+        "id": "2aa1156b-53d5-46e3-abc9-a825abf39d60",
+        "decision": "rework",
+        "project_revision": 4
+      },
+      "review_body": {
+        "expected_revision": 3,
+        "decision": "rework",
+        "critical": true,
+        "checks": {
+          "identity": "failed",
+          "structure": "failed",
+          "accessories": "not_applicable",
+          "copy": "failed",
+          "scene": "passed",
+          "technical": "passed"
+        },
+        "notes": "实际对照原始5.png与61cadfd...候选：生成结果新增方形外框/包装盒状边缘，原证据为圆角单机顶面；androidtv字标形态、字距改变，不满足精确保持印刷标识要求。TOP-only单图技术链已实际跑通，结构和标识仍需返工。768x768 PNG哈希核对通过，不代表内容可交付。未审核未知底面/侧面，也不推断整套或平台合规。"
+      },
+      "eligible": false,
+      "formal_delivery_status": 409,
+      "formal_rejection_code": "formal_delivery_review_required",
+      "real_model_execution": true,
+      "quality_result": "REWORK",
+      "gates_signed": []
+    },
+    "configuration_execution_enabled_after_trial": false,
+    "submitted_workflow_sha256": "d4353c4bee2ed288ce8608711007ed0b70d645e600a402f4105dbf3d79c2a3f6",
+    "host_typed_graph_sha256": "236e5db622f727723cf67d11ad485797e93dae2d26d4abc3d0eddf00f47a9286",
+    "recovery_match": "Only frozen-declared FLOAT inputs cfg/megapixels changed from integer 1 to float 1.0; exact original graph digest, intent, prompt and immutable environment were verified.",
+    "local_regression": {
+      "protocol_tests": 18,
+      "pure_compile_tests": 14,
+      "result": "PASS",
+      "real_host_calls": 0
+    }
+  },
+  "result": "PASS",
+  "scope": "One actual execution/recovery and actual rework/formal-rejection observation only; no whole-phase or project gate signed.",
+  "artifact_refs": [
+    "docs/execution/evidence/v3-live-attempt-2-20261203.json",
+    "docs/execution/evidence/v3-live-attempt-1-20261203.json"
+  ],
+  "source_identity": {
+    "inference_source": "7c35504 worktree, before receipt-normalization fix",
+    "recovery_source": "subsequent worktree changes; hashes below bind actual recovery implementation",
+    "files_sha256": {
+      "apps/commerce/src/visual_platform/worker/studio_comfy.py": "1a6238f8a2ddbffffa6647f95823df81346274e59b5b94e5fa65bdda36343953",
+      "integrations/comfyui-architect/workflow_architect/studio_flux2.py": "03ec9afc6a64c902b417ce1e059f619f513202d88ea9edba259ebf630a57243d",
+      "integrations/comfyui-architect/workflow_architect/studio_compile.py": "322225955cae566bae3af35526aa2c85215a34c9690c49daaff1b7688e5282c0"
+    }
+  },
+  "quality_result": "REWORK",
+  "commercial_delivery": false,
+  "paid_provider_calls": 0,
+  "gates_signed": [],
+  "limitations": [
+    "Real raw inference was 1024x1024 following scaled-reference dimensions; only the registered candidate is 768x768. Do not describe this as raw 768px inference.",
+    "The candidate invents a square backing/frame and changes printed androidtv artwork; actual critical rework review saved and formal delivery refused with HTTP409.",
+    "Manual TOP fact confirmation is not the required AI-understanding chain; no real two-session/fault matrix, ten-image commercial suite or user final signoff proven.",
+    "No second host prompt was sent during reconciliation; both one-shot authorizations remain separately preserved."
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "scope": "Real V3 independent PG/S3 backup and restore; privileged read verification, not restored-user RLS test or product quality approval",
+  "generation_posts": 0,
+  "backup": {
+    "backup_id": "21b75f83-97dd-4892-8195-0b2e77ce4e3e",
+    "snapshot_at": "2026-12-02T17:21:58.412703+00:00",
+    "application_commit": "519fd637ba45d09a28d7e83e6afb9dacce75e019",
+    "migration_head": "0076",
+    "table_count": 61,
+    "object_references": 8,
+    "fake_files": 0,
+    "scope": "actual isolated V3 source data and private receipts, not synthetic business fixture",
+    "generation_posts": 0,
+    "status": "BACKUP_CREATED_NOT_RESTORED"
+  },
+  "restore": {
+    "backup_id": "21b75f83-97dd-4892-8195-0b2e77ce4e3e",
+    "restore_id": "a8a476f3-4f92-430b-b67d-e9d26abbd023",
+    "started_at": "2026-12-02T17:26:48.258646+00:00",
+    "finished_at": "2026-12-02T17:26:57.704218+00:00",
+    "snapshot_at": "2026-12-02T17:21:58.412703+00:00",
+    "table_count": 61,
+    "object_references_verified": 8,
+    "fake_files_restored": 0,
+    "database_exact_before_recovery_guards": true,
+    "function_owners_preserved": true,
+    "old_logins_restored_as_nologin": true,
+    "sessions_revoked": true,
+    "provider_budgets_revoked": 0,
+    "live_provider_policies_revoked": 0,
+    "quarantined_tasks": 0,
+    "before_invariants": {
+      "bad_wallets": 0,
+      "bad_ledger_totals": 0,
+      "duplicate_terminal_settlements": 0
+    },
+    "after_invariants": {
+      "bad_wallets": 0,
+      "bad_ledger_totals": 0,
+      "duplicate_terminal_settlements": 0
+    },
+    "schema_head": "0076",
+    "configuration_restore": {
+      "application_commit": "519fd637ba45d09a28d7e83e6afb9dacce75e019",
+      "files_verified": 24,
+      "snapshot_sha256": "4ef0035a24cd17cffff1d86ea2ddd22bd44bd0c884bc50511963a5fc32cd6289",
+      "status": "verified_snapshot_restored",
+      "applied_to_runtime": false
+    }
+  },
+  "record_counts": {
+    "intents": 2,
+    "notes": 2,
+    "receipts": 5,
+    "output": 1,
+    "review": 1
+  },
+  "candidate_sha256": "61cadfdfe0341262029a92fe58061b724fe617fef2071480285e0467f1734013",
+  "candidate_dimensions": [
+    768,
+    768
+  ],
+  "receipt_objects_verified": 5,
+  "business_rows_equal": true,
+  "failed_first_marker_null": true,
+  "linked_retry_succeeded": true,
+  "operator_note_hashes_verified": 2,
+  "quality_decision": "critical_rework",
+  "gates_signed": []
+}

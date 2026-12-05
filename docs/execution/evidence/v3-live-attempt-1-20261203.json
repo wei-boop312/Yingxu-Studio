@@ -1,0 +1,87 @@
+{
+  "case_id": "A21",
+  "task_id": "T04-04",
+  "commit_sha": "353fec70aa195452edbd271d3f03c0097eaaa716",
+  "started_at": "2026-12-03T00:37:09.01178+08:00",
+  "environment_id": "owned-isolated-PG-MQ-S3-API-and-user-ComfyUI-0.46.0",
+  "verification_level": "real-preparation-no-host-inference",
+  "fixture_manifest_hash": "88424a019d1398a268acd6e154ce10663e005a4bfa4c56dafb988bbd3273874a",
+  "expected": "One authorized V3 image intent yields a traceable actual model output pending review.",
+  "observed": {
+    "project_id": "6d6f7b92-760c-49e7-895d-a0d8af0cdbd4",
+    "sku_code": "YS-V3-A",
+    "marketplace": "US",
+    "language": "en",
+    "allowed_faces": [
+      "TOP"
+    ],
+    "output": {
+      "format": "png",
+      "width": 768,
+      "height": 768
+    },
+    "original_source_sha256": "88424a019d1398a268acd6e154ce10663e005a4bfa4c56dafb988bbd3273874a",
+    "canonical_source_sha256": "6b113d530296adeff6748a5030205557a9fd206d76ba19dbd44abf4925088a78",
+    "intent": {
+      "id": "50f03629-460b-5aa9-8c24-34fef6d487fd",
+      "project_id": "6d6f7b92-760c-49e7-895d-a0d8af0cdbd4",
+      "slot_id": "3ae40d09-5862-4a11-8138-26ac0dbc72d5",
+      "plan_id": "222fd386-59da-4bde-bc94-658c8e2742fb",
+      "prompt_id": "9c00c625-125c-55a5-bf1e-d2486ee59421",
+      "execution_kind": "image_inference",
+      "profile_id": "v3-authorized-once-20261203",
+      "status": "failed",
+      "cancel_requested": false,
+      "created_at": "2026-12-03T00:37:09.01178+08:00",
+      "updated_at": "2026-12-03T00:37:25.694982+08:00",
+      "previous_intent_id": null,
+      "result": {
+        "reason": "preparation_failed",
+        "detail": "ValueError",
+        "definitive": true
+      },
+      "connection_only": false,
+      "real_model_execution": true,
+      "execution_label_source": "declared_execution_kind"
+    },
+    "database_submission_started_at": null,
+    "host_prompt_post_marker_exists": false,
+    "pure_compile_reproduction": {
+      "result": "PASS",
+      "workflow_sha256": "149712eb3a5031b7cf9f5388b9c747de98e7eff83197fb9bb3c6f0f77acfc63c"
+    },
+    "pre_upload_object_info_sha256": "a866eccd44e79bd24214c582da1718b940954042e50cd8d7d563644f97d40f78",
+    "reconstructed_preupload_matches": true,
+    "post_upload_object_info_sha256": "fadc346a94cab37cf477c7f67daa9c49cd577a5858107c51f9531b7d263aee37",
+    "unbound_nodes_changed": [
+      "LoadImageDataSetFromFolder",
+      "LoadImageTextDataSetFromFolder",
+      "LoadVideoDataSetFromFolder",
+      "LoadVideoTextDataSetFromFolder",
+      "Load_Image_Adv"
+    ],
+    "new_execution_contract_comparison": {
+      "before": "568205baf064d1bee064ba23758e84cf65c65689be497e4b534b6c656a82314a",
+      "after": "568205baf064d1bee064ba23758e84cf65c65689be497e4b534b6c656a82314a",
+      "full_catalog_changed": true,
+      "source": "actual captured/reconstructed catalogs; no worker execution or host POST",
+      "execution_contract_stable": true
+    }
+  },
+  "result": "FAIL",
+  "artifact_refs": [
+    "docs/execution/evidence/v3-live-attempt-1-20261203.json",
+    "docs/execution/evidence/comfy-readonly-20261203.json"
+  ],
+  "reason": "Whole-catalog drift guard rejected upload-driven changes to five unbound asset-browser nodes before freeze/submission. Both relevant contracts and pure compilation reproduced successfully; no second intent or host retry performed.",
+  "generation_intents_created": 1,
+  "host_prompt_posts_observed": 0,
+  "finished_images": 0,
+  "quality_acceptance": "NOT_RUN",
+  "gates_signed": [],
+  "limitations": [
+    "First attempt remains immutable failed; corrected guard not exercised against live worker yet.",
+    "Manual TOP-only appearance confirmation is not an AI-understanding chain.",
+    "A 768px bounded trial is not the full 1600px ten-image commercial delivery."
+  ]
+}
